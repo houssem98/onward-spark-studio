@@ -36,7 +36,7 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 - [x] L9 Craft. ledger: `docs/loops/L9_CRAFT.md` · needs: L1, L2. · budget 22 ticks or $25 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 9 --- Craft: art direction, browser proof and premium surfaces`
 - [x] L10 Motion. ledger: `docs/loops/L10_MOTION.md` · needs: L9. · budget 18 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 10 --- Motion: tokens, primitives and choreography`
 - [x] L11 Explain. ledger: `docs/loops/L11_EXPLAIN.md` · needs: L10. · budget 15 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 11 --- Explain: reconciling, animated model explanations` · ticked 2026-11-09: delegated signoff, not reviewed by the human
-- [ ] L12 Unslop. ledger: `docs/loops/L12_UNSLOP.md` · needs: L11. · budget 10 ticks or $12 (raised from 8 on 2026-11-28 for the T7 gate rerun and T5, the human's "fix everything and continue") · `docs/design/ART_DIRECTION.md#**A, Institutional Intelligence**`
+- [x] L12 Unslop. ledger: `docs/loops/L12_UNSLOP.md` · needs: L11. · budget 10 ticks or $12 (raised from 8 on 2026-11-28 for the T7 gate rerun and T5, the human's "fix everything and continue") · `docs/design/ART_DIRECTION.md#**A, Institutional Intelligence**` · ticked 2026-11-28: delegated signoff, not reviewed by the human
 
 One edge per line below; graph-lint compares these edges with the `needs:` above.
 
