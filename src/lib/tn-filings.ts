@@ -171,6 +171,13 @@ export function statementRows(items: TextItem[]) {
  * third figure marks the period-end column, and each balance is the figure drawn in that column.
  */
 export function parseIndicators(items: TextItem[]) {
+  const { periodEnd, tnd } = readStatement(items);
+  return { periodEnd, tnd };
+}
+
+const figure = (s: string) => Number(s.replace(/ /g, "").replace(",", "."));
+
+function readStatement(items: TextItem[]) {
   const ls = lines(items);
   const table = rows(ls);
   const row = (id: Indicator) => {
@@ -189,7 +196,7 @@ export function parseIndicators(items: TextItem[]) {
       throw new Error(
         `The statement's "${ROWS[id][0]}" row has no figure in its period-end column.`,
       );
-    filed[id] = Number(f.s.replace(/ /g, "").replace(",", "."));
+    filed[id] = figure(f.s);
   }
   const text = (from: number, to?: number) =>
     ls
@@ -206,7 +213,51 @@ export function parseIndicators(items: TextItem[]) {
     Indicator,
     number
   >;
-  return { periodEnd: end, tnd };
+  return { periodEnd: end, tnd, unit, table, col };
+}
+
+// The rows that are stocks at the period end; every other row runs the year to it.
+const BALANCES = [
+  "Structure du portefeuille",
+  "Encours des crédits",
+  "Encours des dépôts",
+  "Dépôts à vue",
+  "Capitaux propres",
+];
+
+/** The registry's metric a filed row is, where it is one. */
+export const FILED_METRIC: Record<string, Indicator> = {
+  "Produit net bancaire": "net_banking_income",
+  "Encours des crédits": "net_loans",
+  "Encours des dépôts": "customer_deposits",
+  "Capitaux propres": "bank_equity",
+};
+
+/**
+ * Each of the rows every bank files (`FILED_ROWS`), in dinars, from the statement's period-end
+ * column (L14 T5); a row it does not file under that name, or files with no figure there, is null
+ * with the reason.
+ */
+export function parseFiled(items: TextItem[]) {
+  const { periodEnd, unit, table, col } = readStatement(items);
+  const own = table.slice(0, table.findIndex((t) => ROWS.bank_equity[1].test(t.label)) + 1);
+  return {
+    periodEnd,
+    rows: FILED_ROWS.map(([name, match]) => {
+      const r = own.find((t) => match.test(t.label));
+      const f = r?.figures.find((c) => c.x0 < col.x1 && c.x1 > col.x0);
+      return {
+        name,
+        balance: BALANCES.includes(name),
+        tnd: f ? figure(f.s) * unit : null,
+        ...(!f && {
+          reason: r
+            ? "The row has no figure in the period-end column."
+            : "The statement files no row under this name.",
+        }),
+      };
+    }),
+  };
 }
 
 export interface Fx {
@@ -265,6 +316,25 @@ export function filingAssessment(
   url: string,
   today: string,
 ): Assessment {
+  return filedAssessment(
+    company,
+    { metric: id, label: DEFINITIONS[id].label },
+    figure,
+    periodEnd,
+    url,
+    today,
+  );
+}
+
+/** As `filingAssessment`, for any filed row; one the registry does not define names no metric. */
+export function filedAssessment(
+  company: string,
+  row: { metric?: Indicator | undefined; label: string },
+  figure: { value: number; unit: string; period: string },
+  periodEnd: string,
+  url: string,
+  today: string,
+): Assessment {
   const bank = LISTED_BANKS[company] ?? company;
   const source = {
     id: `TN-${company}-${periodEnd}`,
@@ -280,11 +350,12 @@ export function filingAssessment(
   };
   return {
     claim: {
-      id: `${company}-${id}`,
-      text: `${bank} ${DEFINITIONS[id].label}`,
+      id: `${company}-${row.metric ?? row.label}`,
+      text: `${bank} ${row.label}`,
       kind: "measured",
-      metricId: id,
+      ...(row.metric && { metricId: row.metric }),
     },
+    ...(!row.metric && { unit: figure.unit }),
     claimed: figure.value,
     scope: { entity: bank, period: figure.period },
     sources: [source],

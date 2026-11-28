@@ -7,6 +7,7 @@ import type * as models from "@/data/models";
 import type { Bridge } from "@/lib/calc";
 import type { ReportSnapshot, ReportVersion } from "@/lib/report";
 import type { Review } from "@/lib/review";
+import type { readLatestFiled } from "@/lib/tn-connector.server";
 
 export interface User {
   name: string;
@@ -84,6 +85,9 @@ export interface ModelExplanation {
 export type FeatureImportance = { feature: string; value: number };
 
 // A read resolves to a snapshot of one domain; a write resolves once the change is stored.
+export type BankFilings =
+  { bank: Awaited<ReturnType<typeof readLatestFiled>> } | { bank: null; reason: string };
+
 export interface FinanceData {
   bank: typeof finance.BANK;
   departments: finance.Department[];
@@ -154,7 +158,11 @@ export interface Repository {
   environment: "demo" | "production";
   /** With a request (on the server), the session is the caller's, read from the request. */
   session: { read(request?: Request): Promise<{ user: User }> };
-  finance: { read(): Promise<FinanceData> };
+  finance: {
+    read(): Promise<FinanceData>;
+    /** The org's own listed bank from its latest filing (L14 T5), or why there is none. */
+    filings(): Promise<BankFilings>;
+  };
   credit: { read(): Promise<CreditData> };
   crime: {
     read(): Promise<CrimeData>;

@@ -5,10 +5,13 @@ import { fetchRetry, type Failure, type FetchOptions } from "@/lib/connector";
 import { assignEvidenceState, type Decision } from "@/lib/evidence-policy";
 import type { SourceRun } from "@/lib/source-runs.server";
 import {
+  FILED_METRIC,
   LISTED_BANKS,
+  filedAssessment,
   filingAssessment,
   listingUrl,
   normalize,
+  parseFiled,
   parseIndicators,
   parseListing,
   type Indicator,
@@ -46,7 +49,8 @@ export async function readLatest(company: string, opts: FetchOptions = {}) {
   const doc = await fetchRetry(latest.pdf, opts);
   if (doc.state !== "ok") return doc;
   try {
-    const data = parseIndicators(await pdfItems(new Uint8Array(await doc.res.arrayBuffer())));
+    const items = await pdfItems(new Uint8Array(await doc.res.arrayBuffer()));
+    const data = { ...parseIndicators(items), rows: parseFiled(items).rows };
     return { state: "ok" as const, data: { ...data, source: latest.pdf } };
   } catch (e) {
     return malformed(e);
@@ -78,6 +82,35 @@ export async function readLatestUsd(company: string, opts: FetchOptions & Tracki
     source: q.data.source,
     periodEnd: q.data.periodEnd,
   };
+}
+
+/**
+ * One bank's latest quarter, every row every bank files (L14 T5): each in USD M at the BCT's rate
+ * for its period end, with its filing, period and the state the policy gives it, or null with why.
+ */
+export async function readLatestFiled(company: string, opts: FetchOptions & Tracking = {}) {
+  const bank = LISTED_BANKS[company] ?? company;
+  const today = (opts.now?.() ?? new Date()).toISOString().slice(0, 10);
+  const r = await readLatest(company, opts);
+  if (r.state !== "ok") return { company, bank, state: r.state, detail: r.detail };
+  const fx = await readBctRate(r.data.periodEnd, opts);
+  if (fx.state !== "ok") return { company, bank, state: fx.state, detail: fx.detail };
+  try {
+    normalize(r.data, fx.data);
+  } catch (e) {
+    return { company, bank, ...malformed(e) };
+  }
+  const { periodEnd, source } = r.data;
+  const rows = r.data.rows.map(({ name, balance, tnd, reason }) => {
+    const period = `${balance ? "At" : "Year to"} ${periodEnd}`;
+    if (tnd === null)
+      return { name, period, value: null, reason: reason!, metric: FILED_METRIC[name] };
+    const figure = { value: tnd / 1e6 / fx.data.tndPerUsd, unit: "USD M", period };
+    const metric = FILED_METRIC[name];
+    const a = filedAssessment(company, { metric, label: name }, figure, periodEnd, source, today);
+    return { name, ...figure, fx: fx.data, metric, ...assignEvidenceState(a) };
+  });
+  return { company, bank, state: "ok" as const, periodEnd, source, rows };
 }
 
 /** Every listed bank's latest quarter, each figure with the state the L4 policy sets (L6 T3b). */

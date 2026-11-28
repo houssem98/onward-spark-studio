@@ -15,6 +15,10 @@ export const financeQuery = queryOptions({
   queryKey: ["finance"],
   queryFn: () => repo.finance.read(),
 });
+export const filingsQuery = queryOptions({
+  queryKey: ["filings"],
+  queryFn: () => repo.finance.filings(),
+});
 export const creditQuery = queryOptions({
   queryKey: ["credit"],
   queryFn: () => repo.credit.read(),

@@ -208,6 +208,10 @@ export const demoRepo: Repository = {
       bridges: tag(finance.BRIDGES),
       peerBenchmarkNote: finance.PEER_BENCHMARK_NOTE,
     }),
+    filings: async () => ({
+      bank: null,
+      reason: "The demo's bank is fictional; production reads the organisation's own filings.",
+    }),
   },
   credit: {
     read: async () => ({

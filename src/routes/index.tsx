@@ -40,10 +40,20 @@ import { ChartFrame } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { revenueGapInvestigation, useStore } from "@/store/app-store";
 import { copilotBus } from "@/lib/copilot-bus";
-import { creditQuery, datasetsQuery, financeQuery, investigationsQuery } from "@/repo/queries";
+import { BankOverview } from "@/components/BankOverview";
+import {
+  creditQuery,
+  datasetsQuery,
+  filingsQuery,
+  financeQuery,
+  investigationsQuery,
+  repo,
+} from "@/repo/queries";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context: { queryClient } }) => {
+    // Production has no management accounts; it shows the org's bank from its filing (L14 T5).
+    if (repo.environment !== "demo") return void (await queryClient.ensureQueryData(filingsQuery));
     await Promise.all([
       queryClient.ensureQueryData(financeQuery),
       queryClient.ensureQueryData(creditQuery),
@@ -67,7 +77,7 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Overview,
+  component: () => (repo.environment === "demo" ? <Overview /> : <BankOverview />),
 });
 
 const SEVERITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 } as const;

@@ -18,6 +18,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as TnBanksRouteImport } from './routes/tn-banks'
 import { Route as ApiAskRouteImport } from './routes/api.ask'
+import { Route as ApiBankRouteImport } from './routes/api.bank'
 import { Route as ApiSourcesRouteImport } from './routes/api.sources'
 import { Route as ApiTnBanksRouteImport } from './routes/api.tn-banks'
 import { Route as CrimeIndexRouteImport } from './routes/crime.index'
@@ -71,6 +72,11 @@ const TnBanksRoute = TnBanksRouteImport.update({
 const ApiAskRoute = ApiAskRouteImport.update({
   id: '/api/ask',
   path: '/api/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBankRoute = ApiBankRouteImport.update({
+  id: '/api/bank',
+  path: '/api/bank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSourcesRoute = ApiSourcesRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/sources': typeof SourcesRoute
   '/tn-banks': typeof TnBanksRoute
   '/api/ask': typeof ApiAskRoute
+  '/api/bank': typeof ApiBankRoute
   '/api/sources': typeof ApiSourcesRoute
   '/api/tn-banks': typeof ApiTnBanksRoute
   '/crime/$id': typeof CrimeIdRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/sources': typeof SourcesRoute
   '/tn-banks': typeof TnBanksRoute
   '/api/ask': typeof ApiAskRoute
+  '/api/bank': typeof ApiBankRoute
   '/api/sources': typeof ApiSourcesRoute
   '/api/tn-banks': typeof ApiTnBanksRoute
   '/crime/$id': typeof CrimeIdRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/sources': typeof SourcesRoute
   '/tn-banks': typeof TnBanksRoute
   '/api/ask': typeof ApiAskRoute
+  '/api/bank': typeof ApiBankRoute
   '/api/sources': typeof ApiSourcesRoute
   '/api/tn-banks': typeof ApiTnBanksRoute
   '/crime/$id': typeof CrimeIdRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/sources'
     | '/tn-banks'
     | '/api/ask'
+    | '/api/bank'
     | '/api/sources'
     | '/api/tn-banks'
     | '/crime/$id'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/sources'
     | '/tn-banks'
     | '/api/ask'
+    | '/api/bank'
     | '/api/sources'
     | '/api/tn-banks'
     | '/crime/$id'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/sources'
     | '/tn-banks'
     | '/api/ask'
+    | '/api/bank'
     | '/api/sources'
     | '/api/tn-banks'
     | '/crime/$id'
@@ -253,6 +265,7 @@ export interface RootRouteChildren {
   SourcesRoute: typeof SourcesRoute
   TnBanksRoute: typeof TnBanksRoute
   ApiAskRoute: typeof ApiAskRoute
+  ApiBankRoute: typeof ApiBankRoute
   ApiSourcesRoute: typeof ApiSourcesRoute
   ApiTnBanksRoute: typeof ApiTnBanksRoute
   CrimeIdRoute: typeof CrimeIdRoute
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ask'
       fullPath: '/api/ask'
       preLoaderRoute: typeof ApiAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bank': {
+      id: '/api/bank'
+      path: '/api/bank'
+      fullPath: '/api/bank'
+      preLoaderRoute: typeof ApiBankRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/sources': {
@@ -405,6 +425,7 @@ const rootRouteChildren: RootRouteChildren = {
   SourcesRoute: SourcesRoute,
   TnBanksRoute: TnBanksRoute,
   ApiAskRoute: ApiAskRoute,
+  ApiBankRoute: ApiBankRoute,
   ApiSourcesRoute: ApiSourcesRoute,
   ApiTnBanksRoute: ApiTnBanksRoute,
   CrimeIdRoute: CrimeIdRoute,

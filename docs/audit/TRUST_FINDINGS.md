@@ -38,7 +38,7 @@ No finding is critical today only because no bank's own data is read: production
 - Evidence: the wizard copies INV-2025-014's findings and their evidence states into every new investigation, whatever department is chosen. Corrected in L0 T7: with 4 seeded investigations the first new id was INV-2026-014 (maker probe: `INVESTIGATIONS.length` 4 → `INV-2026-014`), so the old rename replaced "014" with "014" and the copied findings kept INV-2025-014's ids; actions matched by finding id then appeared on both, and the copy kept the flagship's report link. Fixed in L5 T7: the copies get ids of their own (`src/routes/performance.tsx#F-${id.slice(4)}-${i + 1}`) and no report link (`src/routes/performance.tsx#const { report: _flagshipReport, ...base } = template;`), held by `src/test/l5-t7-council.test.tsx#C1: a wizard investigation gets finding ids of its own and none of the flagship's actions` and `src/test/l5-t7-council.test.tsx#C3: a wizard investigation does not link to the flagship's report`. The button promised a draft report and drafted none; L1 T6 renamed it, and since L5 T6 it says "Created" only once the write is stored (`src/routes/performance.tsx#{creating.status === "running" ? "Creating…" : "Create investigation"}`). Still open after L5 T7: the wizard still copies the peer findings whatever the question or benchmark, and says so for a question that is not the peer one (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`); L5 T1 resolved the question's scope in the copilot, not in this wizard.
 - Fix: L4 T3, L5 T1
 - Demo: open · the wizard still copies the peer findings (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`)
-- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#finance: { read: notConfigured },`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
+- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#The bank's own accounts are not connected; its filings are read since L14 T5.`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
 - Status: open
 
 ### F5 · high · Five links lead to a page that does not exist
@@ -206,7 +206,7 @@ No finding is critical today only because no bank's own data is read: production
 - Evidence: `src/routes/performance.tsx#["Access permissions", true],` and its siblings are literals; the step promised that other departments would show NOT_AVAILABLE, yet any department receives the Credit findings (F4). L1 T6 made the copy honest (the checklist now says `src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`, and the department note says the Credit findings are copied); the fixed passes themselves remain until L4 T3.
 - Fix: L4 T3, L5 T1
 - Demo: open · `src/routes/performance.tsx#["Access permissions", true],`
-- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#finance: { read: notConfigured },`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
+- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#The bank's own accounts are not connected; its filings are read since L14 T5.`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
 - Status: open
 
 ### F29 · high · A VERIFIED case evidence item contradicts its own case
@@ -305,7 +305,7 @@ No finding is critical today only because no bank's own data is read: production
 - Evidence: the KPI's tooltip held its period and named no source. Since L2 T6 the tooltip shows unit, period and source from the definitions registry (`src/components/kit.tsx#Period: {d.period} · Source: {d.source}`), but still only on hover; charts show theirs in a caption since L1 T9. Found by the L1 T7 council.
 - Fix: L4 T5
 - Demo: open · `src/components/kit.tsx#Period: {d.period} · Source: {d.source}`
-- Production: n/a · every page with a KPI loads finance, credit, crime, datasets or models first, which production refuses (`src/routes/credit.tsx#queryClient.ensureQueryData(creditQuery),`)
+- Production: fixed · since L14 T5 production's only KPI tiles are the overview's, each stating unit, period and source in the tile (`src/components/BankOverview.tsx#basis`), held by `src/test/l14-t5-overview.test.tsx#shows the org's bank from its filing, and every KPI the filing does not carry as unavailable`
 - Status: open
 
 ### F43 · low · Labels that call the data synthetic or demo are static text
@@ -373,7 +373,7 @@ No finding is critical today only because no bank's own data is read: production
 - Status: open
 
 ### F51 · medium · In production the Copilot answers no question, the model's answer included
-- Evidence: every question first fetches finance, models, datasets and crime (`src/components/AppShell.tsx#queryClient.fetchQuery(financeQuery),`) before the routing answers and before the model's reply is awaited, and production refuses all four (`src/repo/production.ts#finance: { read: notConfigured },`), so the question fails and the reply the model was asked for is dropped. Found in L14 T1, while listing the Copilot's labels.
+- Evidence: every question first fetches finance, models, datasets and crime (`src/components/AppShell.tsx#queryClient.fetchQuery(financeQuery),`) before the routing answers and before the model's reply is awaited, and production refuses all four (`src/repo/production.ts#The bank's own accounts are not connected; its filings are read since L14 T5.`), so the question fails and the reply the model was asked for is dropped. Found in L14 T1, while listing the Copilot's labels.
 - Fix: L8 T6
 - Demo: n/a · the demo serves all four domains (`src/repo/demo.ts#export const demoRepo`)
 - Production: open · `src/components/AppShell.tsx#queryClient.fetchQuery(financeQuery),`

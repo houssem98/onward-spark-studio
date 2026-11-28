@@ -9,7 +9,7 @@ import type { ReportSnapshot, ReportVersion } from "@/lib/report";
 import { validAction, type Review } from "@/lib/review";
 
 const today = () => new Date().toISOString().slice(0, 10);
-import { supabase, supabaseAs } from "./supabase";
+import { authHeaders, supabase, supabaseAs } from "./supabase";
 import type { Repository } from "./types";
 
 const notConfigured = async (): Promise<never> => {
@@ -107,7 +107,16 @@ export const productionRepo: Repository = {
       };
     },
   },
-  finance: { read: notConfigured },
+  // The bank's own accounts are not connected; its filings are read since L14 T5.
+  finance: {
+    read: notConfigured,
+    filings: async () => {
+      const res = await fetch("/api/bank", { headers: await authHeaders() });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? `The server answered ${res.status}.`);
+      return body;
+    },
+  },
   credit: { read: notConfigured },
   crime: {
     read: notConfigured,
