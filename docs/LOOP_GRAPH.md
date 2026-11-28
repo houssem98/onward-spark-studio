@@ -28,15 +28,15 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 - [x] L4 Evidence. ledger: `docs/loops/L4_EVIDENCE.md` · needs: L1, L2. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 4 --- Evidence and source registry` · ticked 2026-11-09: signed off by the human in their own words (tested everything, pages not named), recorded by the loop
 - [x] L5 Flagship. ledger: `docs/loops/L5_FLAGSHIP.md` · needs: L3, L4. · budget 20 ticks or $25 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 5 --- Complete flagship investigation` · ticked 2026-11-10: signed off by the human in their own words (checked it, question not named), recorded by the loop
 - [ ] L6 Integrations. ledger: `docs/loops/L6_INTEGRATIONS.md` · needs: L5. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 6 --- Domain integrations`
-- [ ] L7 AI. ledger: `docs/loops/L7_AI.md` · needs: L5. · budget 20 ticks or $25 (raised from 15 on 2026-11-16 for T8 to T10, the human's "fix everything on localhost") · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 7 --- Controlled AI orchestration`
+- [ ] L7 AI. ledger: `docs/loops/L7_AI.md` · needs: L5. · budget 21 ticks or $26 (raised from 15 on 2026-11-16 for T8 to T10, the human's "fix everything on localhost"; to 21 on 2026-11-28 for T7, the human's "fix everything and continue") · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 7 --- Controlled AI orchestration`
 - [ ] L8 Enterprise. ledger: `docs/loops/L8_ENTERPRISE.md` · needs: L6, L7, L14. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 8 --- Enterprise readiness` · L14 added 2026-11-22: a pilot is not supportable while production calls real data synthetic
-- [ ] L13 Ledger Truth. ledger: `docs/loops/L13_LEDGER_TRUTH.md` · needs: L5. · budget 8 ticks or $12 · `docs/roadmap/NEXT_ROADMAP.md#Phase 1: L13 Ledger Truth`
+- [ ] L13 Ledger Truth. ledger: `docs/loops/L13_LEDGER_TRUTH.md` · needs: L5. · budget 9 ticks or $13 (raised from 8 on 2026-11-28 for T6, the human's "fix everything and continue") · `docs/roadmap/NEXT_ROADMAP.md#Phase 1: L13 Ledger Truth`
 - [ ] L14 Production Honesty. ledger: `docs/loops/L14_PRODUCTION_HONESTY.md` · needs: L13. · budget 12 ticks or $15 · `docs/roadmap/NEXT_ROADMAP.md#Phase 2: L14 Production Honesty`
 - [ ] L15 Bank Intake. ledger: `docs/loops/L15_BANK_INTAKE.md` · needs: L14. · budget 16 ticks or $20 · `docs/roadmap/NEXT_ROADMAP.md#Phase 3: L15 Bank Intake`
 - [x] L9 Craft. ledger: `docs/loops/L9_CRAFT.md` · needs: L1, L2. · budget 22 ticks or $25 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 9 --- Craft: art direction, browser proof and premium surfaces`
 - [x] L10 Motion. ledger: `docs/loops/L10_MOTION.md` · needs: L9. · budget 18 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 10 --- Motion: tokens, primitives and choreography`
 - [x] L11 Explain. ledger: `docs/loops/L11_EXPLAIN.md` · needs: L10. · budget 15 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 11 --- Explain: reconciling, animated model explanations` · ticked 2026-11-09: delegated signoff, not reviewed by the human
-- [ ] L12 Unslop. ledger: `docs/loops/L12_UNSLOP.md` · needs: L11. · budget 8 ticks or $10 · `docs/design/ART_DIRECTION.md#**A, Institutional Intelligence**`
+- [ ] L12 Unslop. ledger: `docs/loops/L12_UNSLOP.md` · needs: L11. · budget 10 ticks or $12 (raised from 8 on 2026-11-28 for the T7 gate rerun and T5, the human's "fix everything and continue") · `docs/design/ART_DIRECTION.md#**A, Institutional Intelligence**`
 
 One edge per line below; graph-lint compares these edges with the `needs:` above.
 
