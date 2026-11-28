@@ -84,4 +84,23 @@ describe("trust findings", () => {
     });
     expect(bad.map((f) => f.id)).toEqual([]);
   });
+
+  it("backs each environment's status: one line each, fixed cites a test, n/a cites a line", () => {
+    const bad = findings().flatMap((f) =>
+      ["Demo", "Production"].flatMap((name) => {
+        const lines = f.body.match(new RegExp(`^- ${name}: .*$`, "gm")) ?? [];
+        if (lines.length !== 1) return [`${f.id} ${name}: ${lines.length} lines`];
+        const line = lines[0]!;
+        if (
+          /^- \w+: fixed\b/.test(line) &&
+          !/`(src\/test\/[^`]+\.test|e2e\/[^`]+\.spec)\.tsx?[#`]/.test(line)
+        )
+          return [`${f.id} ${name}: fixed cites no test`];
+        if (/^- \w+: n\/a\b/.test(line) && !/`[^`]+#[^`]+`/.test(line))
+          return [`${f.id} ${name}: n/a cites no line`];
+        return [];
+      }),
+    );
+    expect(bad).toEqual([]);
+  });
 });

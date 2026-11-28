@@ -401,6 +401,7 @@ export const demoRepo: Repository = {
       };
     },
     create: async (inv) => {
+      if (inv.status === "Approved") throw new Error("Approved is set only by an approval.");
       refuseUnearnedVerified(inv, DEMO_DATE);
       const assessed = withPolicyStates(inv, DEMO_DATE);
       return set((s) => ({ investigations: [assessed, ...s.investigations] }), {
@@ -441,13 +442,15 @@ export const demoRepo: Repository = {
       ),
   },
   reports: {
-    create: async (r) =>
-      set((s) => ({ reports: [...s.reports, r] }), {
+    create: async (r) => {
+      if (r.status === "Approved") throw new Error("Approved is set only by an approval.");
+      return set((s) => ({ reports: [...s.reports, r] }), {
         module: "Reports",
         entity: r.id,
         action: "Created",
         detail: r.title,
-      }),
+      });
+    },
     read: async () => {
       await seedReview();
       return frozenCopy({ versions, reviews, reviewers: [...investigations.REVIEWERS] });

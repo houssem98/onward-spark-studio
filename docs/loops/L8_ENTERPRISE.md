@@ -9,7 +9,7 @@ Deciding rule, fixed before T1 starts: T0 to T7, T11 and T12 are ticked, `npm ru
 ## Current state (read 2026-10-28; T0 re-verifies)
 
 - No CI workflow exists in the repository; the only gate is local `npm run gate` (`package.json#"gate":`).
-- Refreshed by L13 T4 (2026-11-28): since L9 T2 the gate runs a Playwright browser sweep (`package.json#"e2e": "playwright test"`); since L6 T3 a Source Health page shows each connector's last success (`src/lib/source-runs.server.ts#Source health is not tracked`); since L13 T2 every finding states its demo and production status (`src/test/trust-findings.test.ts#states each finding's demo and production status with a citation, and Status sums them`), and after L13 T3 eight highs read open: F2, F4, F6, F9, F10, F27, F28 and F29, of which F4 and F28 also happen in production.
+- Refreshed by L13 T4 (2026-11-28): since L9 T2 the gate runs a Playwright browser sweep (`package.json#"e2e": "playwright test"`); since L6 T3 a Source Health page shows each connector's last success, or says it is not tracked until the `source_runs` migration and the service key are in place, as it does today (`src/lib/source-runs.server.ts#Source health is not tracked`); since L13 T2 every finding states its demo and production status (`src/test/trust-findings.test.ts#states each finding's demo and production status with a citation, and Status sums them`), backed since the L13 T5 council by a test or the refusing code (`src/test/trust-findings.test.ts#backs each environment's status: one line each, fixed cites a test, n/a cites a line`); eight highs read open: F2, F4, F6, F9, F10, F27, F28 and F29, every one in the demo only.
 
 ## Tasks
 

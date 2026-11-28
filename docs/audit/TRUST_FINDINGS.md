@@ -1,6 +1,6 @@
 # Trust Findings
 
-Written in L0 T5 (2026-10-28) from the T4 read of src and the T0 baseline; extended by the L0 T6 browser run and corrected by the L0 T7 independent check (three runs on a different model; each item below that came from it was reproduced by the maker before it was written). `src/test/trust-findings.test.ts` fails when a finding has no code citation, an unknown severity, no open/fixed status, or names a fixing task that no ledger has; since L13 T2 also when a finding lacks a `- Demo:` or a `- Production:` line, each open, fixed or n/a (the path does not exist in that environment) with a citation, or when its Status disagrees with them, which reads open while either is open. graph-lint checks every citation. L8 T6 later requires zero open critical or high.
+Written in L0 T5 (2026-10-28) from the T4 read of src and the T0 baseline; extended by the L0 T6 browser run and corrected by the L0 T7 independent check (three runs on a different model; each item below that came from it was reproduced by the maker before it was written). `src/test/trust-findings.test.ts` fails when a finding has no code citation, an unknown severity, no open/fixed status, or names a fixing task that no ledger has; since L13 T2 also when a finding lacks a `- Demo:` or a `- Production:` line, each open, fixed or n/a (the path does not exist in that environment, or the defect cannot occur there; since the L13 T5 council a fixed line must cite a test and an n/a line the code that makes it so) with a citation, or when its Status disagrees with them, which reads open while either is open. graph-lint checks every citation. L8 T6 later requires zero open critical or high.
 
 ## Severity
 
@@ -9,36 +9,36 @@ Written in L0 T5 (2026-10-28) from the T4 read of src and the T0 baseline; exten
 - medium: misleading or unsafe, but labeled, limited to synthetic data, or one step from harm.
 - low: hygiene.
 
-No finding is critical today only because there is no real data, no backend and no network surface. F2, F3, F6 and F13 become critical the day real data or real users arrive.
+No finding is critical today only because no bank's own data is read: production reads its records from Supabase and the Tunisian Banks page reads public filings, but every customer-level record is synthetic (corrected by the L13 T5 council). F2, F3, F6 and F13 become critical the day real data or real users arrive.
 
 ## Findings
 
 ### F1 · high · Evidence states are assigned by hand
 - Evidence: the copilot wrote VERIFIED as a literal and so did the fixtures, for instance on the case evidence `src/data/crime.ts#label: "Cash deposit pattern (14 txns)",`; 11 literal assignments in src (L0 T5 said 12, counting a type annotation). The copilot also marked VERIFIED an answer whose missing-data note says the lineage is illustrative. This is what `BankIntelli_Elite_Premium_Design_Roadmap.md#A model cannot set a claim to Verified simply by generating confident` forbids. Since L4 T3 no state is written by hand: the fixtures and the copilot state facts, and the policy sets every state (`src/lib/evidence-policy.ts#export function assignEvidenceState(a: Assessment): Decision {`), held by `src/test/evidence-states.test.ts#writes no evidence state as a literal outside the schema and the policy`; the lineage answer now reads partially verified, its source being illustrative. Since L4 T4 the repository refuses a VERIFIED its facts do not earn (`src/lib/evidence-policy.ts#export function refuseUnearnedVerified(inv: Investigation, today: string): void {`), and the database refuses any VERIFIED written by hand (`supabase/migrations/20261109010000_verified_only_by_policy.sql#only the evidence policy sets VERIFIED`).
 - Fix: L4 T2, L4 T3, L4 T4
-- Demo: fixed · the policy sets every state (`src/lib/evidence-policy.ts#export function assignEvidenceState(a: Assessment): Decision {`)
-- Production: fixed · every production read sets states by the policy (`src/repo/production.ts#const invs = investigations.map((i) => withPolicyStates(i, today()));`) and the database refuses a hand-written VERIFIED (`supabase/migrations/20261109010000_verified_only_by_policy.sql#only the evidence policy sets VERIFIED`)
+- Demo: fixed · the policy sets every state (`src/lib/evidence-policy.ts#export function assignEvidenceState(a: Assessment): Decision {`), held by `src/test/evidence-states.test.ts#writes no evidence state as a literal outside the schema and the policy`
+- Production: fixed · production sets states by the same policy on every read (`src/repo/production.ts#const invs = investigations.map((i) => withPolicyStates(i, today()));`) and runs the shared refusal of an unearned VERIFIED on every write, held by `src/test/evidence-transitions.test.ts#refuses a finding written as VERIFIED that its facts do not verify`; the database refuses a hand-written VERIFIED (`supabase/migrations/20261109010000_verified_only_by_policy.sql#only the evidence policy sets VERIFIED`)
 - Status: fixed in L4 T3
 
 ### F2 · high · Anyone approves any model straight to Production
 - Evidence: `src/repo/demo.ts#[model]: decision === "Approved" ? "Production" : "Development",`. Retitled in L0 T7: there is no maker or owner concept at all, so the defect is that no validator role or second person exists, not that the maker self-approves.
 - Fix: L3 T6
 - Demo: open · an approval still promotes the model straight to Production (`src/repo/demo.ts#[model]: decision === "Approved" ? "Production" : "Development",`); probed in L13 T3: MDL-001 approved by the one demo user reads `"lifecycle":"Production"`
-- Production: fixed · the database refuses a model's approval by its submitter and accepts another approver's (`src/test/duties.test.ts#is never approved by its submitter, an admin included, but is by another approver`), green in every gate; probed in L13 T3
+- Production: fixed · the database refuses a model's approval by its submitter and accepts another approver's (`src/test/duties.test.ts#is never approved by its submitter, an admin included, but is by another approver`), green in the L13 T3 gate; probed in L13 T3
 - Status: open
 
 ### F3 · high · Any user can set an investigation to Approved
 - Evidence: the status select offered every status, Approved included (`src/routes/investigations.$id.tsx#actions.setInvestigationStatus(id, e.target.value as InvStatus)`). Since L3 T8c it offers every status but Approved (`src/routes/investigations.$id.tsx#disabled={s === "Approved"}`), held by `src/test/approved-status.test.tsx#the investigation status control offers every status but Approved`, and the database refuses a client's Approved on an investigation or a report (`supabase/migrations/20261108130000_approved_only_via_approval.sql#only a recorded approval makes work Approved`), held by `src/test/duties.test.ts#is never written by a client into an investigation or a report`. Approved now comes only from a recorded approval, which needs a second person (L3 T6). Since L5 T7 the demo adapter also refuses Approved from a direct call (`src/repo/demo.ts#Approved is set only by an approval.`), held by `src/test/l5-t7-council.test.tsx#C4: an approval sets the report's status and its header; Approved is set no other way`.
 - Fix: L3 T6, L3 T8c, L5 T5
-- Demo: fixed · the demo adapter refuses a direct Approved (`src/repo/demo.ts#Approved is set only by an approval.`)
-- Production: fixed · the database refuses a client's Approved (`supabase/migrations/20261108130000_approved_only_via_approval.sql#only a recorded approval makes work Approved`)
+- Demo: fixed · since L13 T5 the demo adapter refuses Approved on create as it does on a status change (`src/repo/demo.ts#Approved is set only by an approval.`), held by `src/test/l13-t5-council.test.ts#C5: the demo refuses an investigation or a report created as Approved`; until then a create could store it (L13 T5 council)
+- Production: fixed · the database refuses a client's Approved on insert or update (`supabase/migrations/20261108130000_approved_only_via_approval.sql#only a recorded approval makes work Approved`), held by `src/test/duties.test.ts#is never written by a client into an investigation or a report`
 - Status: fixed in L3 T8c
 
 ### F4 · high · New investigations inherit another investigation's findings
 - Evidence: the wizard copies INV-2025-014's findings and their evidence states into every new investigation, whatever department is chosen. Corrected in L0 T7: with 4 seeded investigations the first new id was INV-2026-014 (maker probe: `INVESTIGATIONS.length` 4 → `INV-2026-014`), so the old rename replaced "014" with "014" and the copied findings kept INV-2025-014's ids; actions matched by finding id then appeared on both, and the copy kept the flagship's report link. Fixed in L5 T7: the copies get ids of their own (`src/routes/performance.tsx#F-${id.slice(4)}-${i + 1}`) and no report link (`src/routes/performance.tsx#const { report: _flagshipReport, ...base } = template;`), held by `src/test/l5-t7-council.test.tsx#C1: a wizard investigation gets finding ids of its own and none of the flagship's actions` and `src/test/l5-t7-council.test.tsx#C3: a wizard investigation does not link to the flagship's report`. The button promised a draft report and drafted none; L1 T6 renamed it, and since L5 T6 it says "Created" only once the write is stored (`src/routes/performance.tsx#{creating.status === "running" ? "Creating…" : "Create investigation"}`). Still open after L5 T7: the wizard still copies the peer findings whatever the question or benchmark, and says so for a question that is not the peer one (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`); L5 T1 resolved the question's scope in the copilot, not in this wizard.
 - Fix: L4 T3, L5 T1
 - Demo: open · the wizard still copies the peer findings (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`)
-- Production: open · the same wizard copies the organisation's earliest Performance investigation (`src/store/app-store.ts#.filter((i) => i.module === "Performance")`) and copies its findings (`src/routes/performance.tsx#const { report: _flagshipReport, ...base } = template;`), stamped with the demo's date (`src/routes/performance.tsx#created: DEMO_DATE,`); probed in L13 T3: the test project holds 175 Performance investigations, so any organisation with one gets the copy
+- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#finance: { read: notConfigured },`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
 - Status: open
 
 ### F5 · high · Five links lead to a page that does not exist
@@ -52,7 +52,7 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: `src/repo/demo.ts#const USER = { name: "Sarah Mitchell", role: "Chief Risk Officer" };`, `src/repo/demo.ts#actor: USER.name`
 - Fix: L3 T2
 - Demo: open · one constant user (`src/repo/demo.ts#const USER = { name: "Sarah Mitchell", role: "Chief Risk Officer" };`) names every event (`src/repo/demo.ts#actor: USER.name`); probed in L13 T3: the session and the newest audit actor both read `"Sarah Mitchell"`
-- Production: fixed · the role is read from the server (`src/test/identity.test.ts#takes the role from the server and ignores one the client sends`) and the server sets each event's actor (`src/repo/production.ts#the server sets each event's`), green in every gate; probed in L13 T3
+- Production: fixed · the role is read from the server (`src/test/identity.test.ts#takes the role from the server and ignores one the client sends`) and the server sets each event's actor (`src/repo/production.ts#the server sets each event's`), green in the L13 T3 gate; probed in L13 T3
 - Status: open
 
 ### F7 · medium · Nothing persists past a reload
@@ -86,29 +86,29 @@ No finding is critical today only because there is no real data, no backend and 
 ### F11 · medium · A zero denominator shows 0 instead of unavailable
 - Evidence: `pct` returned 0 for a zero denominator, so an empty credit selection showed an NPL ratio of 0.00% (L0 T7; L1 T10 put that page behind an empty state). L2 T1 made `pct`, `growth` and `costToIncome` return null (`src/lib/calc.ts#export const pct = (num: number, den: number) => (den === 0 ? null : (num / den) * 100);`), the callers the type checker flagged format null as `src/lib/calc.ts#export const UNAVAILABLE = "Unavailable";`, and a KPI leaves an unavailable delta uncoloured; checked by `src/test/calc.test.ts#zero denominators are unavailable, never 0 or NaN` and `src/test/unavailable.test.tsx#shows as Unavailable in a KPI, with an uncoloured delta`. Reopened by the L2 T8 council: two callers divide inline and so bypass it, and the maker reproduced both. With no measurable dimension the data-quality tile reads `Mean dimension scoreNaNsimulated` on the overview and on the data page, and the average loan size with zero loans reads `$16820000.0k`. Neither triggers on today's fixtures. L2 T11 routes both means through `src/lib/calc.ts#export const mean = (xs: number[]) => (xs.length ? sum(xs) / xs.length : null);` and gives the loan size an explicit zero check (`src/routes/credit.tsx#value={loans ? `), checked against emptied fixtures by `src/test/figures-reconcile.test.tsx#shows the average loan size as Unavailable when no slice has a loan`.
 - Fix: L2 T11
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#export const mean = (xs: number[]) => (xs.length ? sum(xs) / xs.length : null);`)
-- Production: fixed · the same code (`src/lib/calc.ts#export const mean = (xs: number[]) => (xs.length ? sum(xs) / xs.length : null);`)
+- Demo: fixed · `src/test/calc.test.ts#returns null from pct, growth and costToIncome`
+- Production: fixed · the same code, held by the same test (`src/test/calc.test.ts#returns null from pct, growth and costToIncome`)
 - Status: fixed in L2 T11
 
 ### F12 · low · Classification metrics divide by zero
 - Evidence: precision, recall, F1 and accuracy divided by raw denominators, giving NaN on a zero cell. Lowered from medium in L0 T7: no fixture has a zero confusion cell (maker probe: `CONF0 none`). L2 T1 returns null only where a denominator is zero and computes F1 over the counts, so a model with no true positives scores 0 rather than 0/0 (`src/lib/calc.ts#f1: ratio(2 * tp, 2 * tp + fp + fn),`); the model page prints null as Unavailable.
 - Fix: L2 T1
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#f1: ratio(2 * tp, 2 * tp + fp + fn),`)
-- Production: fixed · the same code (`src/lib/calc.ts#f1: ratio(2 * tp, 2 * tp + fp + fn),`)
+- Demo: fixed · `src/test/calc.test.ts#returns null from a classification metric only when its denominator is zero`
+- Production: n/a · the model page's loader reads models, which production refuses (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`)
 - Status: fixed in L2 T1
 
 ### F13 · medium · CSV export does not neutralize formulas
 - Evidence: the escaper quoted commas, quotes and newlines only (`src/lib/calc.ts#const esc = (v: unknown) => {`), so a cell starting with `=`, `+`, `-` or `@` ran as a formula in a spreadsheet. Since L2 T7 a text cell starting with `=`, `+`, `-`, `@`, tab or carriage return gets a leading apostrophe and a number stays a number (`src/lib/calc.ts#Text that starts like a formula stays text in a spreadsheet`), checked for each character by `src/test/exports.test.tsx#keeps CSV cells a spreadsheet would run as formulas as text`.
 - Fix: L2 T7
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#Text that starts like a formula stays text in a spreadsheet`)
-- Production: fixed · the same code (`src/lib/calc.ts#Text that starts like a formula stays text in a spreadsheet`)
+- Demo: fixed · `src/test/exports.test.tsx#keeps CSV cells a spreadsheet would run as formulas as text`
+- Production: fixed · the same code, held by the same test (`src/test/exports.test.tsx#keeps CSV cells a spreadsheet would run as formulas as text`)
 - Status: fixed in L2 T7
 
 ### F14 · medium · Two CSV exports carry no synthetic label
 - Evidence: the table export's toast said synthetic and the file did not (the toast now lives at `src/repo/export.ts#export const exportedRecords = (n: number, environment: string) =>`); the inventory CSV had no label (`src/routes/models.index.tsx#"model-inventory.csv",`). Since L2 T7 every downloaded file opens with the environment and synthetic line (`src/lib/calc.ts#Every downloaded file states its environment on its first line.`), checked by `src/test/exports.test.tsx#puts the environment and synthetic line first in CSV and Markdown files`, and no other code builds a download (`src/test/exports.test.tsx#builds every download through downloadFile`).
 - Fix: L2 T7
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#Every downloaded file states its environment on its first line.`)
-- Production: fixed · the same code (`src/lib/calc.ts#Every downloaded file states its environment on its first line.`)
+- Demo: fixed · `src/test/exports.test.tsx#puts the environment and synthetic line first in CSV and Markdown files`
+- Production: fixed · the same code, held by the same test (`src/test/exports.test.tsx#puts the environment and synthetic line first in CSV and Markdown files`)
 - Status: fixed in L2 T7
 
 ### F15 · medium · Exports are neither audited nor permission-checked
@@ -128,8 +128,8 @@ No finding is critical today only because there is no real data, no backend and 
 ### F17 · low · The sidebar's synthetic-data notice disappears when the sidebar collapses
 - Evidence: `src/components/AppShell.tsx#{!collapsed && (` then `src/components/AppShell.tsx#Proof of concept. All data is synthetic and belongs to the fictional Northstar Bank.`. Lowered from medium in L0 T6: every page header also carries a tag (`src/components/kit.tsx#export function SyntheticTag({`), seen on every page in `docs/audit/VISUAL_BASELINE.md`. L1 T2 added an environment banner above every page that does not collapse with the sidebar and is not hidden in print (`src/components/AppShell.tsx#aria-label="Environment"`), checked by `src/test/app-shell.test.tsx#shows the synthetic-data banner on every real route and the 404`.
 - Fix: L1 T2
-- Demo: fixed · the fix is in code both builds carry (`src/components/AppShell.tsx#aria-label="Environment"`)
-- Production: fixed · the same code (`src/components/AppShell.tsx#aria-label="Environment"`)
+- Demo: fixed · `src/test/app-shell.test.tsx#shows the synthetic-data banner on every real route and the 404`
+- Production: fixed · the same code, held by the same test (`src/test/app-shell.test.tsx#shows the synthetic-data banner on every real route and the 404`)
 - Status: fixed in L1 T2
 
 ### F18 · medium · Two high-severity dependency advisories are unreviewed
@@ -163,29 +163,29 @@ No finding is critical today only because there is no real data, no backend and 
 ### F22 · low · Drift index read past the end on mismatched bins
 - Evidence: now refused: `src/lib/calc.ts#psi: bin counts differ`
 - Fix: L0 T1
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#psi: bin counts differ`)
-- Production: fixed · the same code (`src/lib/calc.ts#psi: bin counts differ`)
+- Demo: fixed · `src/test/calc.test.ts#throws when the bin counts differ`
+- Production: fixed · the same code, held by the same test (`src/test/calc.test.ts#throws when the bin counts differ`)
 - Status: fixed in commit 2c3d9ef
 
 ### F23 · high · The model detail and case workspace pages never render
 - Evidence: selectors return a new array on every call (`src/routes/models.$id.tsx#s.modelDecisions.filter((d) => d.model === id)`, `src/routes/crime.$id.tsx#s.audit.filter((a) => a.entity === id)`) and the store passed the selector's result to React as the snapshot, so React looped until "Maximum update depth exceeded". Found by running the pages in L0 T6 (`docs/audit/VISUAL_BASELINE.md#Two detail pages never render`); present since commit 331ac73. Model approval, drift disposition, case notes and case status live on these two pages, so none of those controls could be used. Fixed in L0 T10 by making the stable state the snapshot; since L2 T4 the hook reads a query instead (`src/store/app-store.ts#return selector(useSuspenseQuery(storeQuery).data);`), still guarded by `src/test/store-selector.test.tsx#renders a selector that builds a new array without looping`.
 - Fix: L0 T10
 - Demo: fixed · the fix is in code both builds carry (`src/test/store-selector.test.tsx#renders a selector that builds a new array without looping`)
-- Production: fixed · the same code (`src/test/store-selector.test.tsx#renders a selector that builds a new array without looping`)
+- Production: n/a · the only selectors that build a new array are on the model and case pages, whose loaders production refuses (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`, `src/routes/crime.$id.tsx#const { cases } = await queryClient.ensureQueryData(crimeQuery);`)
 - Status: fixed in L0 T10
 
 ### F24 · medium · Every page scrolls sideways at phone width
 - Evidence: 53 to 380 px of horizontal overflow at 390 px on every page (L0 T6 said 356, before the case page rendered); the sidebar keeps its width (`docs/audit/VISUAL_BASELINE.md#Phone width is not supported`). L1 T2 hid the sidebar below the md breakpoint behind a menu drawer (`src/components/AppShell.tsx#aria-label="Open navigation"`), let panels shrink in grids (`src/components/kit.tsx#min-w-0 card-surface`) and put the five bare tables in scroll containers; a Playwright pass then measured `worst overflow at 390px: 0px` across all 13 page loads.
 - Fix: L1 T2
-- Demo: fixed · the fix is in code both builds carry (`src/components/AppShell.tsx#aria-label="Open navigation"`)
-- Production: fixed · the same code (`src/components/AppShell.tsx#aria-label="Open navigation"`)
+- Demo: fixed · `e2e/routes.spec.ts#document.documentElement.scrollWidth - window.innerWidth`
+- Production: fixed · the same code, held by the same test (`e2e/routes.spec.ts#document.documentElement.scrollWidth - window.innerWidth`)
 - Status: fixed in L1 T2
 
 ### F25 · medium · Server and client render different content
 - Evidence: hydration mismatches on the credit page and, at 390 px, the investigations page (`docs/audit/VISUAL_BASELINE.md#Hydration mismatches.`); the client re-renders the tree, so what the server sent is not what is shown. Cause confirmed in L2 T6: numbers formatted with `toLocaleString()` and no locale render as `12,450` on the server (en-US) and `12 450` in a French-locale browser; at the previous commit, French-locale Chrome on /credit logged `Hydration failed because the server rendered text didn't match the client`. Those five numbers now use `src/lib/calc.ts#export const fmtNum = (v: number) => v.toLocaleString("en-US");`, and afterwards French-locale Chrome at 390 and 1440 px on /credit, /crime, /crime/CASE-0917, /data and /investigations, and English-locale Chrome at 390 px on /investigations and /credit, logged no hydration error.
 - Fix: L2 T6 (L1 T2 was named too but did not fix it; recorded by the L1 T7 council)
-- Demo: fixed · the fix is in code both builds carry (`src/lib/calc.ts#export const fmtNum = (v: number) => v.toLocaleString("en-US");`)
-- Production: fixed · the same code (`src/lib/calc.ts#export const fmtNum = (v: number) => v.toLocaleString("en-US");`)
+- Demo: fixed · `src/test/calc.test.ts#formats money, percentages, fixed values, counts and signed values`
+- Production: fixed · the same code, held by the same test (`src/test/calc.test.ts#formats money, percentages, fixed values, counts and signed values`)
 - Status: fixed in L2 T6
 
 ### F26 · high · A VERIFIED drift claim contradicts the app's own calculation
@@ -198,36 +198,36 @@ No finding is critical today only because there is no real data, no backend and 
 ### F27 · high · The model data tab hard-codes dataset certification
 - Evidence: `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")` decides "Pending" or "Certified" from the dataset's name, ignoring the catalog and the store, so a dataset the catalog marks Pending shows Certified and a revoked one never changes.
 - Fix: L2 T4, L4 T3
-- Demo: open · `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")` reads Pending for a name with Curated and Certified for any other; probed in L13 T3: the catalog holds DS-002 Loan portfolio and DS-008 AML cases as Pending and DS-011 as Not certified, each of which the tab would show Certified
-- Production: n/a · production reads no model, so the tab has no data (`src/repo/production.ts#explain: notConfigured,`)
+- Demo: open · `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")` reads Pending for a name with Curated and Certified for any other; probed in L13 T3: the catalog holds DS-002 Loan portfolio and DS-008 AML cases as Pending, and models train on both, so the tab shows them Certified. Found by the L13 T5 council: MDL-002 lists a dataset under the certified DS-004's id with the name the catalog gives DS-010 (`src/data/models.ts#"DS-004 Curated credit dataset"`), so the tab shows it Pending
+- Production: n/a · production reads no model (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`)
 - Status: open
 
 ### F28 · high · The wizard's validation step shows fixed passes
 - Evidence: `src/routes/performance.tsx#["Access permissions", true],` and its siblings are literals; the step promised that other departments would show NOT_AVAILABLE, yet any department receives the Credit findings (F4). L1 T6 made the copy honest (the checklist now says `src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`, and the department note says the Credit findings are copied); the fixed passes themselves remain until L4 T3.
 - Fix: L4 T3, L5 T1
 - Demo: open · `src/routes/performance.tsx#["Access permissions", true],`
-- Production: open · the same wizard (`src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`) carries the same literal passes into the production build; probed in L13 T3 with F4, whose template production holds
+- Production: n/a · the page's loader reads finance (`src/routes/performance.tsx#await queryClient.ensureQueryData(financeQuery);`), which production refuses (`src/repo/production.ts#finance: { read: notConfigured },`), so the page shows not connected and the wizard never renders; L13 T3's probe counted rows the test project's own tests insert, not a run of the wizard (corrected by the L13 T5 council)
 - Status: open
 
 ### F29 · high · A VERIFIED case evidence item contradicts its own case
-- Evidence: `src/data/crime.ts#label: "Cash deposit pattern (14 txns)",` is VERIFIED, but the case lists 6 transactions, 5 of them sub-threshold deposits (maker probe: `CASETX 6 5`).
+- Evidence: `src/data/crime.ts#label: "Cash deposit pattern (14 txns)",` was VERIFIED, but the case lists 6 transactions, 5 of them sub-threshold deposits (maker probe: `CASETX 6 5`).
 - Fix: L4 T2
-- Demo: open · probed in L13 T3: `EV-1` still claims 14 transactions (`src/data/crime.ts#label: "Cash deposit pattern (14 txns)",`) on `CASE-0917`, which lists 6; it reads `PARTIALLY_VERIFIED`, no longer VERIFIED, because its source's own recorded value is also 14, so the contradiction with the case is still not flagged
-- Production: n/a · production refuses every crime call (`src/repo/production.ts#updateCase: notConfigured,`)
+- Demo: open · probed in L13 T3: `EV-1` still claims 14 transactions (`src/data/crime.ts#label: "Cash deposit pattern (14 txns)",`) on CASE-0917, which lists 6; it reads `PARTIALLY_VERIFIED` only because the claim names no registry metric (`src/lib/evidence-policy.ts#The claim names no metric from the definitions registry.`), so the contradiction with the case is not flagged, and naming a metric would make it VERIFIED again (corrected by the L13 T5 council)
+- Production: n/a · production reads no case (`src/routes/crime.$id.tsx#const { cases } = await queryClient.ensureQueryData(crimeQuery);`)
 - Status: open
 
 ### F30 · medium · Approval and disposition gates are advisory
 - Evidence: a comment is the only gate on model approval (`src/routes/models.$id.tsx#disabled={!comment.trim()}`), so a model with an open High finding and an open drift alert can be approved, the same model approved twice, and Reject demotes a Production model; every drift disposition closes the alert and none requests anything (L1 T6 renamed "Request independent validation" to "Needs independent validation", so the label no longer promises a request; the behavior is unchanged) (`src/routes/models.$id.tsx#disposition: d,`); certification is allowed where the page warns it should be withheld.
 - Fix: L3 T6, L5 T5
 - Demo: open · a comment is the only gate (`src/routes/models.$id.tsx#disabled={!comment.trim()}`)
-- Production: open · the database refuses a second decision (`src/repo/production.ts#Refused unless someone else submitted the model and it has no decision yet.`), but nothing checks open findings or drift before an approval
+- Production: n/a · production reads no model, so no approval page, finding or drift alert exists there (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`); the one model write it has, a decision, the database refuses a second time (`src/repo/production.ts#Refused unless someone else submitted the model and it has no decision yet.`)
 - Status: open
 
 ### F31 · medium · Case and alert states drift apart
 - Evidence: closing an alert leaves its case open (`src/routes/crime.index.tsx#actions.updateAlert(a.id, { status: "Closed" });`); the "Open cases" panel lists closed cases too (`src/routes/crime.index.tsx#<Panel title="Open cases">`); case status moves have no rule beyond "not the current status".
 - Fix: L3 T6
 - Demo: open · `src/routes/crime.index.tsx#actions.updateAlert(a.id, { status: "Closed" });`
-- Production: n/a · production refuses every crime call (`src/repo/production.ts#updateAlert: notConfigured,`)
+- Production: n/a · production reads no alert or case (`src/routes/crime.index.tsx#await queryClient.ensureQueryData(crimeQuery);`)
 - Status: open
 
 ### F32 · medium · Figures that do not reconcile
@@ -248,8 +248,8 @@ No finding is critical today only because there is no real data, no backend and 
 ### F34 · medium · Form fields without labels
 - Evidence: the case note (`src/routes/crime.$id.tsx#<Textarea`) and the model decision comment, the drift assessment, a data-page textarea and the copilot question have placeholders and no label; the L0 T6 measurement saw only the first tab of each page, so it missed most of them. L1 T5 labeled all nine (`src/routes/crime.$id.tsx#aria-label="Case note"`, the decision rationale, the access purpose, the corrective action and its due date, the wizard question, the copilot question); the same test checks every page and tab, and a Chrome pass found no unlabeled field in the row drawers.
 - Fix: L1 T5
-- Demo: fixed · the fix is in code both builds carry (`src/routes/crime.$id.tsx#aria-label="Case note"`)
-- Production: fixed · the same code (`src/routes/crime.$id.tsx#aria-label="Case note"`)
+- Demo: fixed · `src/test/accessibility.test.tsx#names every button, labels every field and makes every clickable row focusable, on every page and tab`
+- Production: fixed · the same code, held by the same test (`src/test/accessibility.test.tsx#names every button, labels every field and makes every clickable row focusable, on every page and tab`)
 - Status: fixed in L1 T5
 
 ### F35 · medium · The audit trail claims more than it records
@@ -262,15 +262,15 @@ No finding is critical today only because there is no real data, no backend and 
 ### F36 · medium · The model card can describe a version that is not in production
 - Evidence: the card printed the picker's version, which may be a candidate, beside the model's lifecycle, as if that version were the one in use. Since L2 T7 it names the version it describes with that version's status, and the model's lifecycle with its active version (`src/routes/models.$id.tsx#- Version described: ${v.version} (${v.status})`); its metrics section was already the described version's. Checked by `src/test/exports.test.tsx#says which version a model card describes and that version's status`.
 - Fix: L2 T7
-- Demo: fixed · the fix is in code both builds carry (`src/routes/models.$id.tsx#- Version described: ${v.version} (${v.status})`)
-- Production: fixed · the same code (`src/routes/models.$id.tsx#- Version described: ${v.version} (${v.status})`)
+- Demo: fixed · `src/test/exports.test.tsx#says which version a model card describes and that version's status`
+- Production: n/a · production reads no model (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`)
 - Status: fixed in L2 T7
 
 ### F38 · medium · Missing drift data is shown as an all-clear
 - Evidence: every model without drift data shows `src/routes/models.$id.tsx#No feature-level drift beyond thresholds for this model in the current period.`, including a model with an open drift alert; the roadmap requires unavailable to look unavailable.
 - Fix: L4 T2
 - Demo: open · `src/routes/models.$id.tsx#No feature-level drift beyond thresholds for this model in the current period.`
-- Production: n/a · production reads no model (`src/repo/production.ts#explain: notConfigured,`)
+- Production: n/a · production reads no model (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`)
 - Status: open
 
 ### F39 · low · Charts still animate when the user asks for reduced motion
@@ -291,7 +291,7 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: the trend chart named the alert queue as its source; since L1 T11 it says `src/routes/crime.index.tsx#not derived from the alert queue below`, which is true but leaves the gap: the queue is `src/data/crime.ts#export const ALERTS: CrimeAlert[] = Array.from({ length: 36 }` alerts dated 1 to 14 Jan 2026, while the plotted series starts at `src/data/crime.ts#{ week: "W49", fraud: 412, aml: 96 },`; found by the L1 T7 council.
 - Fix: L2 T4
 - Demo: open · `src/routes/crime.index.tsx#not derived from the alert queue below`
-- Production: n/a · production refuses every crime call (`src/repo/production.ts#updateAlert: notConfigured,`)
+- Production: n/a · production reads no alert (`src/routes/crime.index.tsx#await queryClient.ensureQueryData(crimeQuery);`)
 - Status: open
 
 ### F41 · low · Two data-quality scores for the same week disagree
@@ -305,13 +305,13 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: the KPI's tooltip held its period and named no source. Since L2 T6 the tooltip shows unit, period and source from the definitions registry (`src/components/kit.tsx#Period: {d.period} · Source: {d.source}`), but still only on hover; charts show theirs in a caption since L1 T9. Found by the L1 T7 council.
 - Fix: L4 T5
 - Demo: open · `src/components/kit.tsx#Period: {d.period} · Source: {d.source}`
-- Production: open · the same component (`src/components/kit.tsx#Period: {d.period} · Source: {d.source}`)
+- Production: n/a · every page with a KPI loads finance, credit, crime, datasets or models first, which production refuses (`src/routes/credit.tsx#queryClient.ensureQueryData(creditQuery),`)
 - Status: open
 
 ### F43 · low · Labels that call the data synthetic or demo are static text
-- Evidence: the environment switch reaches the banner, the KPI tooltip and the first line of each download, but other labels are fixed strings: the page tag (`src/components/kit.tsx#export function SyntheticTag({`), the export toast until L4 T6b made it follow the environment (`src/repo/export.ts#environment === "demo" ? "synthetic " : ""`), the Markdown export bodies (`src/routes/crime.$id.tsx#Fictional synthetic data. Customer identifiers are fictional.`), the document title (`src/routes/__root.tsx#Banking Intelligence (demo)`) and the "(demo data)" source caption on every chart. With a production adapter that returned data, these would still call it synthetic. Latent today, because every production read rejects. Found by the L2 T8 council (C11); the source captions belong with the source registry.
+- Evidence: the environment switch reaches the banner, the KPI tooltip and the first line of each download, but other labels are fixed strings: the page tag (`src/components/kit.tsx#export function SyntheticTag({`), the export toast until L4 T6b made it follow the environment (`src/repo/export.ts#environment === "demo" ? "synthetic " : ""`), the Markdown export bodies (`src/routes/crime.$id.tsx#Fictional synthetic data. Customer identifiers are fictional.`), the document title (`src/routes/__root.tsx#Banking Intelligence (demo)`) and the "(demo data)" source caption on every chart. With a production adapter that returned data, these would still call it synthetic. Not latent: production reads investigations, reports and audit events, and the Tunisian Banks page shows real filings under these labels (corrected by the L13 T5 council). Found by the L2 T8 council (C11); the source captions belong with the source registry.
 - Fix: L4 T5
-- Demo: n/a · in the demo the data is synthetic, so the fixed label is true (`src/components/kit.tsx#export function SyntheticTag({`)
+- Demo: open · the sidebar footer says all data is synthetic on every page (`src/components/AppShell.tsx#Proof of concept. All data is synthetic`), the Tunisian Banks page included, which shows real filings in the demo too (`src/routes/tn-banks.tsx#Real public filings · testing and education`) (corrected by the L13 T5 council)
 - Production: open · production shows real filings under the same label (`src/components/AppShell.tsx#Proof of concept. All data is synthetic`); L14 T1
 - Status: open
 
@@ -319,7 +319,7 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: with Segment Corporate and Channel Digital the page shows its empty state (`src/routes/credit.tsx#const empty = rows.length ? "success" : "empty";`), but the Generate report button sits outside that state and stays enabled, and the file it writes holds `0.0` for balance, originations, revenue, ECL and net write-offs under `src/routes/credit.tsx#"Credit performance report generated"`. The maker reproduced it in L2 T8: button not disabled, five measure rows at `0.0`, empty-state text on the page. Found by the L2 T8 council (C1). L2 T10 disables the button when no slice matches (`src/routes/credit.tsx#onClick={report} disabled={!rows.length}`), checked by `src/test/exports.test.tsx#does not offer the credit report when the selection matches no slice`, which also requires the button enabled on the full selection.
 - Fix: L2 T10
 - Demo: fixed · the fix is in code both builds carry (`src/test/exports.test.tsx#does not offer the credit report when the selection matches no slice`)
-- Production: fixed · the same code (`src/test/exports.test.tsx#does not offer the credit report when the selection matches no slice`)
+- Production: n/a · production reads no credit slice (`src/routes/credit.tsx#queryClient.ensureQueryData(creditQuery),`)
 - Status: fixed in L2 T10
 
 ### F45 · medium · The data-source switch fails open, and a production build still carries the fixtures
@@ -355,5 +355,19 @@ No finding is critical today only because there is no real data, no backend and 
   - K29: `verifiedLabel` counts no open items (`src/lib/evidence-policy.ts#export const verifiedLabel = (findings: EvidenceState[], signoff: unknown) =>`); only tests call it, and the report's own label is graded through `buildReport`.
 - Fix: L8 T3 for K6, which needs a second user; L6 T3 for K12 and K22, where source certification and freshness reach the policy, K22 after the human's ruling; L8 T10 for K27; K14, K20, K23, K25 and K29 have no task of their own, and L8 T6's whole-app review attacks them again
 - Demo: open · K6 (`src/lib/review.ts#if (!s.reviewer.trim()) return "Name a reviewer.";`) and the rest
-- Production: open · reviews refuse (`src/repo/production.ts#submit: notConfigured,`), so K6 waits on L14 T5b, while K14, K20, K22, K23, K25, K27 and K29 are in shared code (`src/lib/evidence-policy.ts#else if (!backing.some((s) => isFresh(s, a.today)))`)
+- Production: open · reviews refuse (`src/repo/production.ts#submit: notConfigured,`), so K6 and K20 wait on L14 T5b; K22, K27 and K29 are in code production runs (`src/lib/evidence-policy.ts#else if (!backing.some((s) => isFresh(s, a.today)))`); K23 and K25 live on the performance page, which production does not load (corrected by the L13 T5 council)
+- Status: open
+
+### F49 · medium · A High drift alert asserts a PSI breach the app's own PSI contradicts
+- Evidence: the seeded alert on MDL-002 is High and Open, and its audit event says `src/repo/demo.ts#detail: "PSI threshold exceeded on MDL-002",`, while the app bands a PSI under 0.10 as Stable (`src/lib/calc.ts#v < 0.1 ? "Stable"`) and the feature's PSI is 0.0900 (F26). Split from F26 by the L13 T5 council: F26's VERIFIED claim ended in L4 T3, its alert did not.
+- Fix: L8 T6
+- Demo: open · `src/repo/demo.ts#detail: "PSI threshold exceeded on MDL-002",`
+- Production: n/a · production reads no drift alert (`src/routes/models.$id.tsx#const { models } = await queryClient.ensureQueryData(modelsQuery);`)
+- Status: open
+
+### F50 · medium · Printing a report in production records no audit event, and the failure is hidden
+- Evidence: the print button logs through `src/routes/reports.$id.tsx#void repo.audit.log("Reports", file, "Printed",`; production inserts the event (`src/repo/production.ts#ok(await db().from("audit_events").insert({ module, entity, action, detail }));`), which the database refuses to signed-in users (`supabase/migrations/20261108120000_council_fixes.sql#revoke insert on public.audit_events from authenticated;`), and `void` drops the error. Printing also skips the permission check every download goes through (`src/repo/export.ts#export async function exportFile(`). Found by the L13 T5 council.
+- Fix: L8 T6
+- Demo: open · the demo records the print but checks no permission (`src/routes/reports.$id.tsx#void repo.audit.log("Reports", file, "Printed",`)
+- Production: open · the event is refused and the refusal dropped (`supabase/migrations/20261108120000_council_fixes.sql#revoke insert on public.audit_events from authenticated;`)
 - Status: open

@@ -60,6 +60,26 @@ describe("capability matrix", () => {
     expect([...called].filter((name) => !covered.has(name)).sort()).toEqual([]);
   });
 
+  it("has a control row for every repository call a route makes directly", () => {
+    const called = new Set(
+      walk("src/routes")
+        .filter((f) => f.endsWith(".tsx"))
+        .flatMap((f) => [...read(f).matchAll(/\brepo\.(\w+\.\w+)\(/g)].map((m) => m[1]!)),
+    );
+    const covered = rows()
+      .filter((r) => r.kind === "control")
+      .map((r) => r.id)
+      .join(" ");
+    expect([...called].filter((c) => !covered.includes(`repo.${c}`)).sort()).toEqual([]);
+  });
+
+  it("names no row kind but route, control and export", () => {
+    const bad = read("docs/audit/CAPABILITY_MATRIX.md")
+      .split("\n")
+      .filter((l) => /^\| /.test(l) && !/^\| (kind|route|control|export) \|/.test(l));
+    expect(bad).toEqual([]);
+  });
+
   it("has an export row for every file that calls downloadFile or exportFile", () => {
     const definitions = ["src/lib/calc.ts", "src/repo/export.ts"];
     const exporters = walk("src")
