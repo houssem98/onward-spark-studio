@@ -140,6 +140,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
+  // The production session lives in the browser, so a server render never has one: production
+  // renders only the document and a pending state on the server, and the client decides after
+  // hydration whether to show the route or the sign-in prompt (L14 T2).
+  ssr: repo.environment === "demo",
+  pendingComponent: () => (
+    <div role="status" aria-label="Loading" className="min-h-screen bg-background" />
+  ),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

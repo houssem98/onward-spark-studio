@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 const PORT = 3418;
 const PRODUCTION_PORT = 3419;
+const PRODUCTION_DATA_PORT = 3420;
 // Specs that time the page: frames, long tasks, clickability, layout shift.
 const TIMING = /(motion-budget|choreography|navigation)\.spec\.ts$/;
 
@@ -37,6 +38,14 @@ export default defineConfig({
       url: `http://localhost:${PRODUCTION_PORT}/`,
       reuseExistingServer: false,
       timeout: 180_000,
+    },
+    {
+      // Production mode against the test project, for the session spec (L14 T2).
+      command: `npx vite dev --port ${PRODUCTION_DATA_PORT} --strictPort`,
+      env: { VITE_DATA_SOURCE: "production" },
+      url: `http://localhost:${PRODUCTION_DATA_PORT}/sign-in`,
+      reuseExistingServer: false,
+      timeout: 120_000,
     },
   ],
 });

@@ -12,4 +12,10 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // A production-mode dev server runs beside the demo's in the browser sweep (L14 T2); each keeps
+  // its own optimized dependencies.
+  vite:
+    process.env["VITE_DATA_SOURCE"] === "production"
+      ? { cacheDir: "node_modules/.vite-production" }
+      : {},
 });
