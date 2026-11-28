@@ -67,4 +67,21 @@ describe("trust findings", () => {
     const bad = findings().filter((f) => !/^- Status: (open|fixed)\b/m.test(f.body));
     expect(bad.map((f) => f.id)).toEqual([]);
   });
+
+  it("states each finding's demo and production status with a citation, and Status sums them", () => {
+    const env = (f: Finding, name: string) =>
+      f.body.match(
+        new RegExp(
+          `^- ${name}: (open|fixed|n/a)\\b.*\`[^\`]+\\.(tsx?|md|json|html|sql|mjs)(#[^\`]+)?\``,
+          "m",
+        ),
+      )?.[1];
+    const bad = findings().filter((f) => {
+      const demo = env(f, "Demo");
+      const production = env(f, "Production");
+      const open = demo === "open" || production === "open";
+      return !demo || !production || /^- Status: open\b/m.test(f.body) !== open;
+    });
+    expect(bad.map((f) => f.id)).toEqual([]);
+  });
 });
