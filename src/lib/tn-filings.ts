@@ -118,15 +118,10 @@ function periodEnd(text: string) {
     .at(-1);
 }
 
-/**
- * The statement's figures for its period end, in dinars. Each figure is taken by its column: net
- * banking income's row runs this quarter, the same quarter last year, then the year to date, so its
- * third figure marks the period-end column, and each balance is the figure drawn in that column.
- */
-export function parseIndicators(items: TextItem[]) {
-  const ls = lines(items);
+// Each line with figures is a row, labelled by its text and the text-only lines above it.
+function rows(ls: Cell[][]) {
   let label = "";
-  const table = ls.flatMap((cells, i) => {
+  return ls.flatMap((cells, i) => {
     const figures = cells.filter((c) => FIGURE.test(c.s));
     label += cells
       .filter((c) => !FIGURE.test(c.s))
@@ -137,6 +132,47 @@ export function parseIndicators(items: TextItem[]) {
     label = "";
     return [row];
   });
+}
+
+/**
+ * The rows every listed bank's quarterly statement files (L14 T4), matched on its joined row
+ * labels: the only filing figures production may show. Wifack, an Islamic bank, files no other
+ * operating income, interest expense, savings deposits or borrowings under those names ("tawfir",
+ * "dettes de financements"), so those rows are not used; interest income and the two portfolio
+ * lines are not either, since their labels occur inside other rows' labels ("revenus du
+ * portefeuille-titres commercial"), so they cannot be found once per bank.
+ */
+export const FILED_ROWS: [string, RegExp][] = [
+  ["Produits d'exploitation bancaire", /produitsd.exploitationbancaires?/],
+  ["Commissions en produits", /commissions\(?enproduits/],
+  ["Charges d'exploitation bancaire", /chargesd.exploitationbancaires?/],
+  ["Commissions encourues", /commissionsencourues/],
+  ["Produit net bancaire", /produitnetbancaire/],
+  ["Charges opératoires", /chargesoperatoires/],
+  ["Frais de personnel", /frais(de|du)personnel/],
+  ["Charges générales d'exploitation", /chargesgenerales/],
+  ["Structure du portefeuille", /structureduportefeuille|portefeuilleaubilan/],
+  ["Encours des crédits", ROWS.net_loans[1]],
+  ["Encours des dépôts", ROWS.customer_deposits[1]],
+  ["Dépôts à vue", /depots?avue/],
+  ["Capitaux propres", ROWS.bank_equity[1]],
+];
+
+/** Every row label of the statement's table, which ends at its equity row, accents and spaces
+ * removed; the notes below it repeat the rows' names. */
+export function statementRows(items: TextItem[]) {
+  const labels = rows(lines(items)).map((r) => r.label);
+  return labels.slice(0, labels.findIndex((l) => ROWS.bank_equity[1].test(l)) + 1);
+}
+
+/**
+ * The statement's figures for its period end, in dinars. Each figure is taken by its column: net
+ * banking income's row runs this quarter, the same quarter last year, then the year to date, so its
+ * third figure marks the period-end column, and each balance is the figure drawn in that column.
+ */
+export function parseIndicators(items: TextItem[]) {
+  const ls = lines(items);
+  const table = rows(ls);
   const row = (id: Indicator) => {
     const [name, match] = ROWS[id];
     const r = table.find((t) => match.test(t.label));
