@@ -23,8 +23,8 @@ No finding is critical today only because there is no real data, no backend and 
 ### F2 · high · Anyone approves any model straight to Production
 - Evidence: `src/repo/demo.ts#[model]: decision === "Approved" ? "Production" : "Development",`. Retitled in L0 T7: there is no maker or owner concept at all, so the defect is that no validator role or second person exists, not that the maker self-approves.
 - Fix: L3 T6
-- Demo: open · an approval still promotes the model straight to Production (`src/repo/demo.ts#[model]: decision === "Approved" ? "Production" : "Development",`)
-- Production: fixed · the database refuses a model's approval by its submitter and accepts another approver's (`src/test/duties.test.ts#is never approved by its submitter, an admin included, but is by another approver`); T3 probes it
+- Demo: open · an approval still promotes the model straight to Production (`src/repo/demo.ts#[model]: decision === "Approved" ? "Production" : "Development",`); probed in L13 T3: MDL-001 approved by the one demo user reads `"lifecycle":"Production"`
+- Production: fixed · the database refuses a model's approval by its submitter and accepts another approver's (`src/test/duties.test.ts#is never approved by its submitter, an admin included, but is by another approver`), green in every gate; probed in L13 T3
 - Status: open
 
 ### F3 · high · Any user can set an investigation to Approved
@@ -38,7 +38,7 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: the wizard copies INV-2025-014's findings and their evidence states into every new investigation, whatever department is chosen. Corrected in L0 T7: with 4 seeded investigations the first new id was INV-2026-014 (maker probe: `INVESTIGATIONS.length` 4 → `INV-2026-014`), so the old rename replaced "014" with "014" and the copied findings kept INV-2025-014's ids; actions matched by finding id then appeared on both, and the copy kept the flagship's report link. Fixed in L5 T7: the copies get ids of their own (`src/routes/performance.tsx#F-${id.slice(4)}-${i + 1}`) and no report link (`src/routes/performance.tsx#const { report: _flagshipReport, ...base } = template;`), held by `src/test/l5-t7-council.test.tsx#C1: a wizard investigation gets finding ids of its own and none of the flagship's actions` and `src/test/l5-t7-council.test.tsx#C3: a wizard investigation does not link to the flagship's report`. The button promised a draft report and drafted none; L1 T6 renamed it, and since L5 T6 it says "Created" only once the write is stored (`src/routes/performance.tsx#{creating.status === "running" ? "Creating…" : "Create investigation"}`). Still open after L5 T7: the wizard still copies the peer findings whatever the question or benchmark, and says so for a question that is not the peer one (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`); L5 T1 resolved the question's scope in the copilot, not in this wizard.
 - Fix: L4 T3, L5 T1
 - Demo: open · the wizard still copies the peer findings (`src/routes/performance.tsx#still copies the credit-vs-peer sample findings`)
-- Production: open · the same wizard copies the organisation's earliest Performance investigation (`src/store/app-store.ts#.filter((i) => i.module === "Performance")`); not probed, T3 probes it
+- Production: open · the same wizard copies the organisation's earliest Performance investigation (`src/store/app-store.ts#.filter((i) => i.module === "Performance")`) and copies its findings (`src/routes/performance.tsx#const { report: _flagshipReport, ...base } = template;`), stamped with the demo's date (`src/routes/performance.tsx#created: DEMO_DATE,`); probed in L13 T3: the test project holds 175 Performance investigations, so any organisation with one gets the copy
 - Status: open
 
 ### F5 · high · Five links lead to a page that does not exist
@@ -51,8 +51,8 @@ No finding is critical today only because there is no real data, no backend and 
 ### F6 · high · Identity is a constant, so every audit event names the same person
 - Evidence: `src/repo/demo.ts#const USER = { name: "Sarah Mitchell", role: "Chief Risk Officer" };`, `src/repo/demo.ts#actor: USER.name`
 - Fix: L3 T2
-- Demo: open · one constant user (`src/repo/demo.ts#const USER = { name: "Sarah Mitchell", role: "Chief Risk Officer" };`) names every event (`src/repo/demo.ts#actor: USER.name`)
-- Production: fixed · the role is read from the server (`src/test/identity.test.ts#takes the role from the server and ignores one the client sends`) and the server sets each event's actor (`src/repo/production.ts#the server sets each event's`); T3 probes it
+- Demo: open · one constant user (`src/repo/demo.ts#const USER = { name: "Sarah Mitchell", role: "Chief Risk Officer" };`) names every event (`src/repo/demo.ts#actor: USER.name`); probed in L13 T3: the session and the newest audit actor both read `"Sarah Mitchell"`
+- Production: fixed · the role is read from the server (`src/test/identity.test.ts#takes the role from the server and ignores one the client sends`) and the server sets each event's actor (`src/repo/production.ts#the server sets each event's`), green in every gate; probed in L13 T3
 - Status: open
 
 ### F7 · medium · Nothing persists past a reload
@@ -72,14 +72,14 @@ No finding is critical today only because there is no real data, no backend and 
 ### F9 · high · The requester can approve their own data access
 - Evidence: `src/routes/data.tsx#actions.decideAccess(r.id, "Approved")`. Raised from medium in L0 T7: separation of duties is high on this document's own scale, as F2 and F3 are.
 - Fix: L3 T6
-- Demo: open · the page approves access itself (`src/routes/data.tsx#actions.decideAccess(r.id, "Approved")`)
+- Demo: open · the page approves access itself (`src/routes/data.tsx#actions.decideAccess(r.id, "Approved")`); probed in L13 T3: a request is approved by its own requester (`"requester":"Sarah Mitchell","status":"Approved","decider":"Sarah Mitchell"`)
 - Production: n/a · production refuses every access decision (`src/repo/production.ts#decideAccess: notConfigured,`)
 - Status: open
 
 ### F10 · high · A case note's role comes from page state, not identity
 - Evidence: `src/routes/crime.$id.tsx#actions.addCaseNote(id, note, role)`; the investigator can post a Reviewer note on their own case. Raised from medium in L0 T7: attribution is high on this document's own scale.
 - Fix: L3 T2
-- Demo: open · the note's role comes from the page (`src/routes/crime.$id.tsx#actions.addCaseNote(id, note, role)`)
+- Demo: open · the note's role comes from the page (`src/routes/crime.$id.tsx#actions.addCaseNote(id, note, role)`); probed in L13 T3: a note sent as Reviewer by the Chief Risk Officer is stored as `"author":"Sarah Mitchell","role":"Reviewer"`
 - Production: n/a · production refuses case notes (`src/repo/production.ts#addCaseNote: notConfigured,`)
 - Status: open
 
@@ -191,14 +191,14 @@ No finding is critical today only because there is no real data, no backend and 
 ### F26 · high · A VERIFIED drift claim contradicts the app's own calculation
 - Evidence: the fixture claims `src/data/investigations.ts#debt_service_coverage PSI exceeds 0.10 vs approved reference period.` and marks it VERIFIED, but the app's own `psi` over the same bins gives 0.0900, and every feature stays under 0.10 (maker probe: `debt_service_coverage=0.0900 sector_code=0.0471 years_in_business=0.0013 revenue_band=0.0010 utilization_rate=0.0731`), so the drift tab shows every band "Stable" beside a High alert seeded as "PSI threshold exceeded". The finance fixture cited a test file that did not exist (`src/data/finance.ts#see calc.test.ts`); L2 T1 added it, and it checks that every demo bridge reconciles (`src/test/calc.test.ts#reconciles every demo bridge`).
 - Fix: L4 T2, L4 T3
-- Demo: open · the fixture claim stands (`src/data/investigations.ts#debt_service_coverage PSI exceeds 0.10 vs approved reference period.`); T3 probes its state
+- Demo: fixed · the claim stands but no longer reads VERIFIED: the policy reads it `CONFLICTING_EVIDENCE` (probed in L13 T3), held by `src/test/evidence-states.test.ts#lets the facts decide: illustrative peers, a contradicted drift claim, stale KYC`, since commit 2113530 (L4 T3)
 - Production: n/a · production serves no fixture (`scripts/bundle-scan.mjs#reached the production build`), and no migration seeds it
-- Status: open
+- Status: fixed in L4 T3 (commit 2113530), found by the L13 T3 probe
 
 ### F27 · high · The model data tab hard-codes dataset certification
 - Evidence: `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")` decides "Pending" or "Certified" from the dataset's name, ignoring the catalog and the store, so a dataset the catalog marks Pending shows Certified and a revoked one never changes.
 - Fix: L2 T4, L4 T3
-- Demo: open · `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")`
+- Demo: open · `src/routes/models.$id.tsx#d.includes("DS-004 Curated") || d.includes("Curated")` reads Pending for a name with Curated and Certified for any other; probed in L13 T3: the catalog holds DS-002 Loan portfolio and DS-008 AML cases as Pending and DS-011 as Not certified, each of which the tab would show Certified
 - Production: n/a · production reads no model, so the tab has no data (`src/repo/production.ts#explain: notConfigured,`)
 - Status: open
 
@@ -206,13 +206,13 @@ No finding is critical today only because there is no real data, no backend and 
 - Evidence: `src/routes/performance.tsx#["Access permissions", true],` and its siblings are literals; the step promised that other departments would show NOT_AVAILABLE, yet any department receives the Credit findings (F4). L1 T6 made the copy honest (the checklist now says `src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`, and the department note says the Credit findings are copied); the fixed passes themselves remain until L4 T3.
 - Fix: L4 T3, L5 T1
 - Demo: open · `src/routes/performance.tsx#["Access permissions", true],`
-- Production: open · the same wizard (`src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`); not probed, T3 probes it
+- Production: open · the same wizard (`src/routes/performance.tsx#These results are fixed in this demo, not computed from the sources.`) carries the same literal passes into the production build; probed in L13 T3 with F4, whose template production holds
 - Status: open
 
 ### F29 · high · A VERIFIED case evidence item contradicts its own case
 - Evidence: `src/data/crime.ts#label: "Cash deposit pattern (14 txns)",` is VERIFIED, but the case lists 6 transactions, 5 of them sub-threshold deposits (maker probe: `CASETX 6 5`).
 - Fix: L4 T2
-- Demo: open · the fixture claim stands (`src/data/crime.ts#label: "Cash deposit pattern (14 txns)",`); T3 probes its state
+- Demo: open · probed in L13 T3: `EV-1` still claims 14 transactions (`src/data/crime.ts#label: "Cash deposit pattern (14 txns)",`) on `CASE-0917`, which lists 6; it reads `PARTIALLY_VERIFIED`, no longer VERIFIED, because its source's own recorded value is also 14, so the contradiction with the case is still not flagged
 - Production: n/a · production refuses every crime call (`src/repo/production.ts#updateCase: notConfigured,`)
 - Status: open
 
