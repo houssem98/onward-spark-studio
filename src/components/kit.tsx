@@ -106,9 +106,11 @@ export function StatusBadge({
   );
 }
 
-// The evidence policy sets every state, but in this demo from synthetic facts.
+// The evidence policy sets every state, but in the demo from synthetic facts; production says nothing.
 const SAMPLE =
-  " In this demo the policy sets the state from facts written into the synthetic sample data; nothing real has been checked.";
+  " In this demo the policy sets the state from facts written into the synthetic sample data; nothing real has been checked.".repeat(
+    repo.environment === "demo" ? 1 : 0,
+  );
 
 const EV: Record<
   EvidenceState,
@@ -254,9 +256,9 @@ export function PageHeader({
             ))}
           </nav>
         )}
-        {(tag || meta) && (
+        {((tag && repo.environment === "demo") || meta) && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            {tag && <SyntheticTag />}
+            {tag && repo.environment === "demo" && <SyntheticTag />}
             {meta && <span className="text-xs text-muted-foreground">{meta}</span>}
           </div>
         )}

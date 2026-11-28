@@ -287,11 +287,13 @@ function InvDetail() {
           )}
         </Panel>
       </div>
-      <Notice>
-        Narrative, figures and the facts behind each evidence state come from the synthetic demo
-        data; the evidence policy sets each state from those facts, and nothing real has been
-        checked.
-      </Notice>
+      {repo.environment === "demo" && (
+        <Notice>
+          Narrative, figures and the facts behind each evidence state come from the synthetic demo
+          data; the evidence policy sets each state from those facts, and nothing real has been
+          checked.
+        </Notice>
+      )}
     </Stagger>
   );
 }

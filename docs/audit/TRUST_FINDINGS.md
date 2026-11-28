@@ -312,7 +312,7 @@ No finding is critical today only because no bank's own data is read: production
 - Evidence: the environment switch reaches the banner, the KPI tooltip and the first line of each download, but other labels are fixed strings: the page tag (`src/components/kit.tsx#export function SyntheticTag({`), the export toast until L4 T6b made it follow the environment (`src/repo/export.ts#environment === "demo" ? "synthetic " : ""`), the Markdown export bodies (`src/routes/crime.$id.tsx#Fictional synthetic data. Customer identifiers are fictional.`), the document title (`src/routes/__root.tsx#Banking Intelligence (demo)`) and the "(demo data)" source caption on every chart. With a production adapter that returned data, these would still call it synthetic. Not latent: production reads investigations, reports and audit events, and the Tunisian Banks page shows real filings under these labels (corrected by the L13 T5 council). Found by the L2 T8 council (C11); the source captions belong with the source registry.
 - Fix: L4 T5
 - Demo: open · the sidebar footer says all data is synthetic on every page (`src/components/AppShell.tsx#Proof of concept. All data is synthetic`), the Tunisian Banks page included, which shows real filings in the demo too (`src/routes/tn-banks.tsx#Real public filings · testing and education`) (corrected by the L13 T5 council)
-- Production: open · production shows real filings under the same label (`src/components/AppShell.tsx#Proof of concept. All data is synthetic`); L14 T1
+- Production: fixed · since L14 T1 the footer, the header's bank line and the page tag show in the demo alone (`src/components/AppShell.tsx#{!collapsed && repo.environment === "demo" && (`), held by `src/test/l14-t1-labels.test.tsx#says synthetic, fictional or demo nowhere on the shell, the Tunisian Banks page or Source Health`
 - Status: open
 
 ### F44 · high · The credit report downloads zeros when the selection matches no slice
@@ -370,4 +370,11 @@ No finding is critical today only because no bank's own data is read: production
 - Fix: L8 T6
 - Demo: open · the demo records the print but checks no permission (`src/routes/reports.$id.tsx#void repo.audit.log("Reports", file, "Printed",`)
 - Production: open · the event is refused and the refusal dropped (`supabase/migrations/20261108120000_council_fixes.sql#revoke insert on public.audit_events from authenticated;`)
+- Status: open
+
+### F51 · medium · In production the Copilot answers no question, the model's answer included
+- Evidence: every question first fetches finance, models, datasets and crime (`src/components/AppShell.tsx#queryClient.fetchQuery(financeQuery),`) before the routing answers and before the model's reply is awaited, and production refuses all four (`src/repo/production.ts#finance: { read: notConfigured },`), so the question fails and the reply the model was asked for is dropped. Found in L14 T1, while listing the Copilot's labels.
+- Fix: L8 T6
+- Demo: n/a · the demo serves all four domains (`src/repo/demo.ts#export const demoRepo`)
+- Production: open · `src/components/AppShell.tsx#queryClient.fetchQuery(financeQuery),`
 - Status: open

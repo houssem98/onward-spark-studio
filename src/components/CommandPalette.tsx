@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { repo } from "@/repo/queries";
 import { Bot, BrainCircuit, Database, FileSearch, ShieldAlert } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -133,7 +134,11 @@ export function CommandPalette({
               ))}
             </CommandGroup>
             {query.trim() && (
-              <CommandGroup heading="Copilot (predefined demo answers)">
+              <CommandGroup
+                heading={
+                  repo.environment === "demo" ? "Copilot (predefined demo answers)" : "Copilot"
+                }
+              >
                 <CommandItem
                   value={`copilot ${query}`}
                   onSelect={() => {

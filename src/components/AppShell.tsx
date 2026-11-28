@@ -184,7 +184,9 @@ function Brand({ collapsed }: { collapsed: boolean }) {
           <div className="text-sm font-semibold tracking-tight text-sidebar-accent-foreground">
             BankIntelli
           </div>
-          <div className="text-caption text-ink-muted">Banking intelligence · demo</div>
+          <div className="text-caption text-ink-muted">
+            {repo.environment === "demo" ? "Banking intelligence · demo" : "Banking intelligence"}
+          </div>
         </div>
       )}
     </div>
@@ -262,7 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Brand collapsed={collapsed} />
         <NavList path={path} collapsed={collapsed} />
         <div className="border-t border-sidebar-border p-3">
-          {!collapsed && (
+          {!collapsed && repo.environment === "demo" && (
             <p className="mb-2 rounded-lg bg-sidebar-accent/60 px-3 py-2 text-caption leading-snug text-ink-muted">
               Proof of concept. All data is synthetic and belongs to the fictional Northstar Bank.
             </p>
@@ -311,9 +313,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               />
             </form>
             <div className="ml-auto flex items-center gap-2 text-xs">
-              <span className="hidden text-muted-foreground lg:inline">
-                Northstar Bank (fictional) · FY2025
-              </span>
+              {repo.environment === "demo" && (
+                <span className="hidden text-muted-foreground lg:inline">
+                  Northstar Bank (fictional) · FY2025
+                </span>
+              )}
               <button
                 className="flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-muted-foreground hover:bg-muted"
                 aria-label="Search (Ctrl+K)"

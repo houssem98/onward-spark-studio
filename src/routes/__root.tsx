@@ -113,11 +113,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "BankIntelli — Banking Intelligence (demo)" },
+      {
+        title:
+          repo.environment === "demo"
+            ? "BankIntelli — Banking Intelligence (demo)"
+            : "BankIntelli — Banking Intelligence",
+      },
       {
         name: "description",
         content:
-          "Banking intelligence proof of concept on synthetic data for the fictional Northstar Bank.",
+          repo.environment === "demo"
+            ? "Banking intelligence proof of concept on synthetic data for the fictional Northstar Bank."
+            : "Banking intelligence workspace.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

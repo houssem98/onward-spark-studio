@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { DataTable, FilterSelect, type Column } from "@/components/DataTable";
 import { EvidenceBadge, PageHeader, Panel, StatusBadge } from "@/components/kit";
 import type { Action, Investigation } from "@/data/investigations";
-import { investigationsQuery } from "@/repo/queries";
+import { investigationsQuery, repo } from "@/repo/queries";
 import { useActions, useStore } from "@/store/app-store";
 
 export const Route = createFileRoute("/investigations/")({
@@ -91,7 +91,12 @@ function InvPage() {
           onChange={(e) =>
             actions.updateAction(a.id, {
               status: e.target.value as Action["status"],
-              ...(e.target.value === "Done" ? { evidence: "Marked complete (demo)" } : {}),
+              ...(e.target.value === "Done"
+                ? {
+                    evidence:
+                      repo.environment === "demo" ? "Marked complete (demo)" : "Marked complete",
+                  }
+                : {}),
             })
           }
         >
