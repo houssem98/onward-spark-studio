@@ -17,7 +17,7 @@ A route row rates the data the page shows; its controls and exports have their o
 
 ## Counts
 
-33 rows: 13 routes, 15 controls, 5 exports. implemented 0, partial 17, mocked 14, broken 0, absent 2, not verified 0.
+38 rows: 16 routes, 16 controls, 6 exports. implemented 1, partial 24, mocked 13, broken 0, absent 0, not verified 0.
 
 History: L0 T4 wrote 32 rows (partial 17, mocked 13, broken 1, absent 1). L0 T3 put a placeholder on the report route. L0 T6 ran every page and found the two detail pages broken; L0 T10 fixed them. L0 T7's three independent runs then corrected: the report route and its links are absent, because the placeholder says the report is not built; approving data access is mocked, because it grants nothing; marking an action Done is mocked, because it writes invented evidence, and so it left the partial investigation row, which no longer double-rates `createInvestigation`; the organization selector and the notifications bell gained rows; the audit route's evidence no longer says "labeled honestly"; each table export is named. L1 T2 replaced the organization and period selectors, which changed nothing, with plain text (`src/components/AppShell.tsx#Northstar Bank (fictional) · FY2025`), so their two mocked rows left.
 

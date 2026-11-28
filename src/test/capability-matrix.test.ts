@@ -84,6 +84,16 @@ describe("capability matrix", () => {
     expect(named.filter((n) => !text.includes(`\`exportName="${n}"\``)).sort()).toEqual([]);
   });
 
+  it("states in its Counts line the counts its tables hold", () => {
+    const all = rows();
+    const n = (k: keyof Row, v: string) => all.filter((r) => r[k] === v).length;
+    const line =
+      `${all.length} rows: ${n("kind", "route")} routes, ${n("kind", "control")} controls, ${n("kind", "export")} exports. ` +
+      STATUSES.map((s) => `${s} ${n("status", s)}`).join(", ") +
+      ".";
+    expect(read("docs/audit/CAPABILITY_MATRIX.md").match(/^\d+ rows: .*$/m)?.[0]).toBe(line);
+  });
+
   it("uses only the roadmap's status words and cites evidence on every row", () => {
     const bad = rows().filter(
       (r) => !STATUSES.includes(r.status) || !/`[^`]+\.(tsx?|md)#[^`]+`/.test(r.evidence),

@@ -9,7 +9,7 @@ Written 2026-11-22, rechecked 2026-11-28 (section 2, Third read), after reading 
 3. **The trust ledgers have drifted from the code.**
    - 25 of 48 findings are marked open, 9 of them high.
    - A finding's status does not say which environment it describes. F15 is still open although every export has gone through a server check since L3 T5 (`src/repo/export.ts#export async function exportFile(`).
-   - The matrix's count line (`docs/audit/CAPABILITY_MATRIX.md#33 rows: 13 routes, 15 controls, 5 exports.`) describes a table that now has 38 rows.
+   - The matrix's count line said 33 rows for a table of 38. Since L13 T1 a test computes it (`src/test/capability-matrix.test.ts#states in its Counts line the counts its tables hold`).
    - L8 T6 closes on these files, so they must be true first.
 4. **Production misstates real data.** The shell tells every user, in every environment, that all data is synthetic and belongs to a fictional bank (`src/components/AppShell.tsx#Proof of concept. All data is synthetic`, `src/components/AppShell.tsx#Northstar Bank (fictional) · FY2025`). A reload shows the sign-in prompt (`src/routes/__root.tsx#Sign in to continue`).
 5. **Order of work:**
@@ -94,7 +94,7 @@ The human pasted the bank-integration guide again (src/2new-elit-roadmap.md). 38
 | AI | A server-side DeepSeek adapter. Its draft is withheld when a figure does not match what the tools returned | `src/lib/model.ts#export function vetDraft(` |
 | Production adapter | 19 methods refuse: finance, credit, crime, datasets, models (all but decide) and reviews | `src/repo/production.ts#submit: notConfigured,` |
 | Trust findings | 48 findings, 25 open: high F2, F4, F6, F9, F10, F26, F27, F28 and F29; 11 medium; 5 low. Status says nothing about environment | `src/test/trust-findings.test.ts#- Status: (open` |
-| Capability matrix | The table has 38 rows (16 routes, 16 controls, 6 exports; 1 implemented, 24 partial, 13 mocked). The count line says 33 | `docs/audit/CAPABILITY_MATRIX.md#33 rows: 13 routes, 15 controls, 5 exports.` |
+| Capability matrix | The table has 38 rows (16 routes, 16 controls, 6 exports; 1 implemented, 24 partial, 13 mocked). The count line said 33 until L13 T1, which computes it in a test | `src/test/capability-matrix.test.ts#states in its Counts line the counts its tables hold` |
 | L8 ledger | Written 2026-10-28. T2 asks the human to approve an E2E runner that the gate already runs, and T6 names an existing file as new | `package.json#"e2e": "playwright test"`, `docs/loops/L8_ENTERPRISE.md#Approve an E2E runner (a new dependency)` |
 | CI | None. The only gate is the local `npm run gate` | `package.json#"gate":` |
 | Production labels | The footer and header say synthetic and fictional, with no environment check | `src/components/AppShell.tsx#Proof of concept. All data is synthetic` |
