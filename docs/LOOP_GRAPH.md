@@ -2,7 +2,7 @@
 
 The driver prompt `BANKINTELLI_LOOP.md` (installed as `/bankintelli`) reads this file on every tick to decide which loop to work in. `scripts/graph-lint.mjs` runs first inside `npm run gate` and fails when a loop line, a ledger, or the diagram below disagree, or when any citation in these documents stops resolving.
 
-Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and today's evidence are in `docs/roadmap/BANKINTELLI_ELITE_ROADMAP.md`; shared rules are in `docs/LOOP_CONVENTIONS.md`.
+Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and today's evidence are in `docs/roadmap/BANKINTELLI_ELITE_ROADMAP.md`, and from 2026-11-22 the next phases (L13 to L15) in `docs/roadmap/NEXT_ROADMAP.md`; shared rules are in `docs/LOOP_CONVENTIONS.md`.
 
 ## Three nested loops
 
@@ -17,7 +17,7 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 3. If no such task exists in the active loop, try the next unticked loop whose needs are all ticked. If none has an agent task, stop and escalate, naming the (human) tasks that block.
 4. Only the human ticks a loop line, after that loop's signoff task is ticked and `npm run gate` passes. Exception: under the human's delegation of 2026-11-09 (`docs/LOOP_CONVENTIONS.md`), the loop does Signoff tasks and ticks loop lines itself, each marked "delegated signoff, not reviewed by the human"; other (human) tasks still stop it.
 5. A loop's budget is ticks (entries in its Journal) or spend, whichever runs out first. The author picked these defaults; they are not cost estimates. Edit them here.
-6. Tracks. L0 to L8 are the trust program; L9 to L12 are the design track, L9 to L11 from `docs/roadmap/DESIGN_MOTION_ROADMAP.md` and L12 from the human's unslop audit. `BANKINTELLI_LOOP.md` applies rules 1 to 3 over every loop; `BANKINTELLI_DESIGN_LOOP.md` applies them over L9 to L12 only and, when none has an agent task, stops and escalates instead of crossing into the trust program. Run one driver at a time: both write to the same tree and index.
+6. Tracks. L0 to L8 and L13 to L15 are the trust program, L13 to L15 listed before the design track so the driver reaches them first; L9 to L12 are the design track, L9 to L11 from `docs/roadmap/DESIGN_MOTION_ROADMAP.md` and L12 from the human's unslop audit. `BANKINTELLI_LOOP.md` applies rules 1 to 3 over every loop; `BANKINTELLI_DESIGN_LOOP.md` applies them over L9 to L12 only and, when none has an agent task, stops and escalates instead of crossing into the trust program. Run one driver at a time: both write to the same tree and index.
 
 ## Loops
 
@@ -29,7 +29,10 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 - [x] L5 Flagship. ledger: `docs/loops/L5_FLAGSHIP.md` · needs: L3, L4. · budget 20 ticks or $25 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 5 --- Complete flagship investigation` · ticked 2026-11-10: signed off by the human in their own words (checked it, question not named), recorded by the loop
 - [ ] L6 Integrations. ledger: `docs/loops/L6_INTEGRATIONS.md` · needs: L5. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 6 --- Domain integrations`
 - [ ] L7 AI. ledger: `docs/loops/L7_AI.md` · needs: L5. · budget 20 ticks or $25 (raised from 15 on 2026-11-16 for T8 to T10, the human's "fix everything on localhost") · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 7 --- Controlled AI orchestration`
-- [ ] L8 Enterprise. ledger: `docs/loops/L8_ENTERPRISE.md` · needs: L6, L7. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 8 --- Enterprise readiness`
+- [ ] L8 Enterprise. ledger: `docs/loops/L8_ENTERPRISE.md` · needs: L6, L7, L14. · budget 15 ticks or $20 · `BankIntelli_Elite_Premium_Design_Roadmap.md#Phase 8 --- Enterprise readiness` · L14 added 2026-11-22: a pilot is not supportable while production calls real data synthetic
+- [ ] L13 Ledger Truth. ledger: `docs/loops/L13_LEDGER_TRUTH.md` · needs: L5. · budget 8 ticks or $12 · `docs/roadmap/NEXT_ROADMAP.md#Phase 1: L13 Ledger Truth`
+- [ ] L14 Production Honesty. ledger: `docs/loops/L14_PRODUCTION_HONESTY.md` · needs: L13. · budget 12 ticks or $15 · `docs/roadmap/NEXT_ROADMAP.md#Phase 2: L14 Production Honesty`
+- [ ] L15 Bank Intake. ledger: `docs/loops/L15_BANK_INTAKE.md` · needs: L14. · budget 16 ticks or $20 · `docs/roadmap/NEXT_ROADMAP.md#Phase 3: L15 Bank Intake`
 - [x] L9 Craft. ledger: `docs/loops/L9_CRAFT.md` · needs: L1, L2. · budget 22 ticks or $25 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 9 --- Craft: art direction, browser proof and premium surfaces`
 - [x] L10 Motion. ledger: `docs/loops/L10_MOTION.md` · needs: L9. · budget 18 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 10 --- Motion: tokens, primitives and choreography`
 - [x] L11 Explain. ledger: `docs/loops/L11_EXPLAIN.md` · needs: L10. · budget 15 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 11 --- Explain: reconciling, animated model explanations` · ticked 2026-11-09: delegated signoff, not reviewed by the human
@@ -50,6 +53,10 @@ flowchart LR
   L5 --> L7[L7 AI]
   L6 --> L8[L8 Enterprise]
   L7 --> L8
+  L5 --> L13[L13 Ledger Truth]
+  L13 --> L14[L14 Production Honesty]
+  L14 --> L8
+  L14 --> L15[L15 Bank Intake]
   L1 --> L9[L9 Craft]
   L2 --> L9
   L9 --> L10[L10 Motion]
@@ -57,4 +64,4 @@ flowchart LR
   L11 --> L12[L12 Unslop]
 ```
 
-Design track: L9 → L10 → L11 → L12, sequential, open now because L1 and L2 are ticked. Critical path: L0 → L2 → L3 → L5 → L7 → L8. Ticks are sequential; branches matter because a loop waiting on a (human) task does not block its sibling (driver rule 3), so L1 work fills L2/L3 waits and L6 fills L7 waits.
+Design track: L9 → L10 → L11 → L12, sequential, open now because L1 and L2 are ticked. Critical path: L0 → L2 → L3 → L5 → L13 → L14 → L8, then L15; L6 and L7 close on the human's run and signoff. The first real bank has no loop until a bank agrees to provide data (`docs/roadmap/NEXT_ROADMAP.md#Phase 5: the first real bank`). Ticks are sequential; branches matter because a loop waiting on a (human) task does not block its sibling (driver rule 3), so L1 work fills L2/L3 waits and L6 fills L7 waits.
