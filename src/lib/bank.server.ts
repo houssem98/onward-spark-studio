@@ -11,7 +11,11 @@ export async function handleBank(
   const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
   if (!token) return Response.json({ error: "Not signed in" }, { status: 401 });
   const { data, error } = await supabaseAs(token).rpc("my_bank");
-  if (error) return Response.json({ error: error.message }, { status: 403 });
+  if (error)
+    return Response.json(
+      { error: error.message },
+      { status: error.message === "Not signed in" ? 401 : 403 },
+    );
   if (!data)
     return Response.json({
       bank: null,

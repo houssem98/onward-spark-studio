@@ -188,3 +188,28 @@ describe("review in the demo adapter (L5 T5)", () => {
     await demoRepo.investigations.updateAction(id, { status: "In Progress" });
   });
 });
+
+describe("review controls (L14 T6)", () => {
+  it("C17: disables a decision the session user may not make, and says why", async () => {
+    const open_ = (await demoRepo.reports.read()).reviews.find(
+      (r) => r.report === ID && !r.decision,
+    );
+    let version = open_?.version;
+    if (!open_) {
+      const { investigations, reports } = await demoRepo.investigations.read();
+      const report = reports.find((r) => r.id === ID)!;
+      const inv = investigations.find((i) => i.id === report.investigation)!;
+      version = (
+        await demoRepo.reports.save(ID, { report, inv, issues: [], actions: [], audit: [] })
+      ).version;
+      await demoRepo.reports.submit(ID, version, "A. Haddad");
+    }
+    await open(`/reports/${ID}?v=${version}`);
+    const panel = screen.getByRole("heading", { name: "Review" }).closest("section")!;
+    expect(within(panel).getByRole("button", { name: "Approve" })).toBeDisabled();
+    expect(within(panel).getByRole("button", { name: "Reject" })).toBeDisabled();
+    expect(panel).toHaveTextContent(
+      "Only A. Haddad, the assigned reviewer, may approve or reject.",
+    );
+  }, 30_000);
+});

@@ -4,7 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { Stagger } from "@/components/motion";
 import { EvidenceBadge, Kpi, KpiBand, Notice, PageHeader, Panel } from "@/components/kit";
 import { fmtM, UNAVAILABLE } from "@/lib/calc";
-import type { DefinitionId } from "@/lib/definitions";
+import { isVerified } from "@/lib/evidence-policy";
+import { DEFINITIONS, type DefinitionId } from "@/lib/definitions";
 import { filingsQuery } from "@/repo/queries";
 
 // The demo's overview KPIs the quarterly filing does not carry, each with why (L14 T5).
@@ -13,7 +14,7 @@ const NOT_FILED: [DefinitionId, string][] = [
     "operating_income",
     "The filing reports net banking income, shown beside, not operating income.",
   ],
-  ["cost_to_income", "The filing carries no cost-to-income ratio."],
+  ["cost_to_income", "Not one of the rows every listed bank files, so not read from the filing."],
   ["npl_ratio", "The quarterly filing carries no non-performing loans."],
   ["outstanding_balance", "The filing reports net loans, shown beside, not the gross balance."],
   ["dq_dimension_mean", "No data-quality source is connected in production."],
@@ -25,6 +26,20 @@ const FILED: DefinitionId[] = [
   "bank_equity",
 ];
 const TITLE = "Executive Overview";
+
+// A KPI with no figure: its name and why, never the demo definition's period or source (L14 T6).
+function Unavailable({ def, why }: { def: DefinitionId; why: string }) {
+  return (
+    <div
+      data-definition={def}
+      className="row-span-4 grid grid-cols-1 grid-rows-subgrid bg-card p-4"
+    >
+      <span className="eyebrow">{DEFINITIONS[def].label}</span>
+      <div className="mt-2 num text-2xl font-semibold tracking-tight">{UNAVAILABLE}</div>
+      <p className="mt-1.5 text-xs text-muted-foreground">{why}</p>
+    </div>
+  );
+}
 
 /** Production's overview: the org's own listed bank from its latest filing (L14 T5). */
 export function BankOverview() {
@@ -67,11 +82,11 @@ export function BankOverview() {
               status={<EvidenceBadge state={r.state} />}
             />
           ) : (
-            <Kpi key={def} basis def={def} value={UNAVAILABLE} sub={r?.reason ?? "Not filed."} />
+            <Unavailable key={def} def={def} why={r?.reason ?? "Not filed."} />
           );
         })}
         {NOT_FILED.map(([def, why]) => (
-          <Kpi key={def} basis def={def} value={UNAVAILABLE} sub={why} />
+          <Unavailable key={def} def={def} why={why} />
         ))}
       </KpiBand>
       <Panel
@@ -98,7 +113,18 @@ export function BankOverview() {
                   {r.value === null ? `${UNAVAILABLE}: ${r.reason}` : fmtM(r.value).slice(1, -1)}
                 </td>
                 <td className="py-1">{r.period}</td>
-                <td className="py-1">{r.value !== null && <EvidenceBadge state={r.state} />}</td>
+                <td className="py-1">
+                  {r.value !== null && (
+                    <>
+                      <EvidenceBadge state={r.state} />
+                      {!isVerified(r.state) && (
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          {r.reasons.join(" ")}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

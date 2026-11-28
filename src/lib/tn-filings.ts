@@ -244,7 +244,13 @@ export function parseFiled(items: TextItem[]) {
   return {
     periodEnd,
     rows: FILED_ROWS.map(([name, match]) => {
-      const r = own.find((t) => match.test(t.label));
+      // A label that wraps (Amen) has its figures on the line where it starts.
+      const r =
+        own.find((t) => match.test(t.label)) ??
+        own.find((t, i) => {
+          const m = (t.label + (own[i + 1]?.label ?? "")).match(match);
+          return m !== null && m.index! < t.label.length;
+        });
       const f = r?.figures.find((c) => c.x0 < col.x1 && c.x1 > col.x0);
       return {
         name,

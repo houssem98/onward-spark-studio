@@ -65,12 +65,28 @@ describe("the production overview (L14 T5)", () => {
     expect(tile("Operating income")).toHaveTextContent(/Unavailable.*net banking income/);
     expect(tile("Outstanding balance")).toHaveTextContent(/Unavailable.*net loans/);
     expect(tile("Mean dimension score")).toHaveTextContent(/Unavailable.*data-quality/);
+    // An unavailable tile names no period or source of the demo's (L14 T6).
+    for (const label of [
+      "NPL ratio",
+      "Cost-to-income",
+      "Operating income",
+      "Outstanding balance",
+      "Mean dimension score",
+    ])
+      expect(tile(label)).not.toHaveTextContent(
+        /FY2025|31 Dec 2025|Week 02|Finance reporting|Credit portfolio|Simulated|DS-\d/,
+      );
     expect(screen.getByRole("link", { name: /BIAT quarterly filing/ })).toHaveAttribute(
       "href",
       expect.stringMatching(/\.pdf$/),
     );
     const table = screen.getByRole("table", { name: /BIAT.*filed/ });
     expect(within(table).getAllByRole("row")).toHaveLength(14);
+    // C14: the filing does state a cost-to-income ratio, in its notes; C15: a row short of verified
+    // says why (L14 T6).
+    expect(document.body.textContent).not.toMatch(/carries no cost-to-income/);
+    const commissions = within(table).getByText("Commissions en produits").closest("tr")!;
+    expect(commissions).toHaveTextContent(/Partially verified.*no metric/i);
     expect(document.body.textContent).not.toMatch(
       /\$1,094M|Northstar|synthetic|fictional|\bdemo\b/i,
     );

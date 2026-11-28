@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { handleBank } from "@/lib/bank.server";
 import { pdfItems, readLatestFiled } from "@/lib/tn-connector.server";
 import { FILED_ROWS, parseFiled } from "@/lib/tn-filings";
+import type { SourceRun } from "@/lib/source-runs.server";
 
 // L14 T5: each org's bank from its filings. Recorded on 2026-11-10: BIAT's listing and statement and
 // the BCT's rate; every other bank's listing answers 404 here. STB's statement is read from disk.
@@ -101,5 +102,26 @@ describe("each org's bank from its filings (L14 T5)", { timeout: 60_000 }, () =>
       )
     ).json();
     expect(stb.bank).toMatchObject({ company: "3136", bank: "STB", state: "http_error" });
+  });
+});
+
+describe("the council's findings on the bank route (L14 T6)", { timeout: 60_000 }, () => {
+  it("C9: refuses an ended session's token as signed out", async () => {
+    const a = await token("ANALYST");
+    await a.db.auth.signOut({ scope: "local" });
+    const res = await handleBank(
+      new Request("http://x/api/bank", { headers: { authorization: a.bearer } }),
+      opts,
+    );
+    expect([res.status, await res.json()]).toEqual([401, { error: "Not signed in" }]);
+  });
+
+  it("C16: records each source the overview reads, as Source Health counts them", async () => {
+    const record = vi.fn(async (_run: SourceRun) => {});
+    await readLatestFiled("3126", { ...opts, record });
+    expect(record.mock.calls.map(([run]) => [run.source, run.ok])).toEqual([
+      ["tn-filings", true],
+      ["bct-usd", true],
+    ]);
   });
 });

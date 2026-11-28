@@ -95,3 +95,19 @@ describe("production labels follow the data (L14 T1)", () => {
     expect(reportMarkdown(doc) + reportHtml(doc)).not.toMatch(WORDS);
   });
 });
+
+describe("the production audit trail (L14 T6)", () => {
+  it("calls its events recorded, not sample, and filters by every module they hold", async () => {
+    await open("/audit");
+    expect(await screen.findByRole("heading", { name: "Audit Trail & Activity" })).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/sample|simulated|not persisted|session-only/i);
+    const modules = new Set(
+      screen
+        .getAllByRole("row")
+        .flatMap((r) => (r.children[2]?.textContent ? [r.children[2].textContent] : [])),
+    );
+    modules.delete("Module");
+    const options = screen.getAllByRole("option").map((o) => o.textContent);
+    for (const m of [...modules, "Reports", "Export"]) expect(options).toContain(m);
+  });
+});

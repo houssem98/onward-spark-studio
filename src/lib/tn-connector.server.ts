@@ -61,8 +61,7 @@ type Tracking = { record?: (run: SourceRun) => Promise<void>; now?: () => Date }
 
 /** The latest quarter in the registry's USD M, at the BCT's rate for its period end; each source's
  * read is recorded, success or failure, so the shell can show its last success (L6 T3). */
-export async function readLatestUsd(company: string, opts: FetchOptions & Tracking = {}) {
-  const { record, now = () => new Date(), ...fetchOpts } = opts;
+function tracking({ record, now = () => new Date(), ...fetchOpts }: FetchOptions & Tracking) {
   const track = async (source: string, r: { state: "ok"; data: { source?: string } } | Failure) =>
     record?.({
       source,
@@ -70,6 +69,11 @@ export async function readLatestUsd(company: string, opts: FetchOptions & Tracki
       ok: r.state === "ok",
       detail: r.state === "ok" ? (r.data.source ?? "") : r.detail,
     });
+  return { track, now, fetchOpts };
+}
+
+export async function readLatestUsd(company: string, opts: FetchOptions & Tracking = {}) {
+  const { track, fetchOpts } = tracking(opts);
   const q = await readLatest(company, fetchOpts);
   await track("tn-filings", q);
   if (q.state !== "ok") return q;
@@ -90,10 +94,13 @@ export async function readLatestUsd(company: string, opts: FetchOptions & Tracki
  */
 export async function readLatestFiled(company: string, opts: FetchOptions & Tracking = {}) {
   const bank = LISTED_BANKS[company] ?? company;
-  const today = (opts.now?.() ?? new Date()).toISOString().slice(0, 10);
-  const r = await readLatest(company, opts);
+  const { track, now, fetchOpts } = tracking(opts);
+  const today = now().toISOString().slice(0, 10);
+  const r = await readLatest(company, fetchOpts);
+  await track("tn-filings", r);
   if (r.state !== "ok") return { company, bank, state: r.state, detail: r.detail };
-  const fx = await readBctRate(r.data.periodEnd, opts);
+  const fx = await readBctRate(r.data.periodEnd, fetchOpts);
+  await track("bct-usd", fx);
   if (fx.state !== "ok") return { company, bank, state: fx.state, detail: fx.detail };
   try {
     normalize(r.data, fx.data);

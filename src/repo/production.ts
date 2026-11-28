@@ -46,7 +46,11 @@ const toVersion = (v: {
   version: v.version,
   savedAt: v.saved_at,
   savedBy: v.saved_by,
-  snapshot: v.snapshot as ReportSnapshot,
+  // A stored state is not trusted: the policy sets each from the facts, on the day it was saved.
+  snapshot: (({ signoff: _signoff, ...s }) => ({
+    ...s,
+    inv: withPolicyStates(s.inv, v.saved_at.slice(0, 10)),
+  }))(v.snapshot as ReportSnapshot),
 });
 
 function ok<T>({ data, error }: { data: T | null; error: unknown }): T {
@@ -144,7 +148,7 @@ export const productionRepo: Repository = {
   },
   investigations: {
     read: async () => {
-      const [investigations, actions, reports] = await Promise.all([
+      const [investigations, actions, reports, approved] = await Promise.all([
         every((a, b) =>
           db()
             .from("investigations")
@@ -168,6 +172,9 @@ export const productionRepo: Repository = {
             .order("id")
             .range(a, b),
         ),
+        every((a, b) =>
+          db().from("review_steps").select("report").eq("kind", "Approved").order("id").range(a, b),
+        ),
       ]);
       // Stored states are not trusted: the policy sets every one from the record's facts.
       const invs = investigations.map((i) => withPolicyStates(i, today()));
@@ -176,11 +183,11 @@ export const productionRepo: Repository = {
         actions,
         reports: reports.map((r) => ({
           ...r,
-          // No sign-off is read here yet, so no report in this list reads Verified.
+          // An approved version is the report's sign-off, as in the demo.
           state: reportState(
             invs.filter((i) => i.id === r.investigation).map((i) => i.state),
             0,
-            false,
+            approved.some((s) => s.report === r.id),
           ),
         })),
         nextSteps: [],
@@ -286,7 +293,11 @@ export const productionRepo: Repository = {
     submit: async (id, version, reviewer) => {
       const named = (await reviewerList()).filter((r) => r.name === reviewer);
       if (named.length !== 1)
-        throw new Error(`${reviewer || "No one"} is not on your organisation's reviewer list.`);
+        throw new Error(
+          reviewer
+            ? `${reviewer} is not on your organisation's reviewer list.`
+            : "Pick a reviewer from your organisation's list.",
+        );
       ok(await db().from("report_reviews").insert({ report: id, version, reviewer: named[0]!.id }));
     },
     comment: async (id, version, text) => {

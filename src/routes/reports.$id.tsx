@@ -86,8 +86,10 @@ function ReportPage() {
     version && all.reviews.find((r) => r.report === id && r.version === version.version);
   // A version's approval is its sign-off; the live report is never signed off.
   const approved = review?.decision?.decision === "Approved" ? review.decision : undefined;
+  // A stored snapshot's own sign-off is never trusted (L14 T6).
+  const { signoff: _signoff, ...snapshot } = version?.snapshot ?? live;
   const doc = buildReport({
-    ...(version?.snapshot ?? live),
+    ...snapshot,
     notice: exportNotice(),
     ...(approved ? { signoff: { by: approved.by, at: approved.at } } : {}),
   });
@@ -237,6 +239,7 @@ function ReviewPanel({
   const [reviewer, setReviewer] = useState(choices[0] ?? "");
   const [note, setNote] = useState("");
   const [refused, setRefused] = useState("");
+  const deciding = review?.reviewer === user.name;
   // Every step goes through the repository, which refuses what separation of duties forbids.
   const run = async (step: () => Promise<void>, done: string) => {
     try {
@@ -270,12 +273,18 @@ function ReviewPanel({
             </label>
             <Button
               size="sm"
+              disabled={!choices.length}
               onClick={() =>
                 run(() => repo.reports.submit(id, version, reviewer), "Submitted for review")
               }
             >
               Submit for review
             </Button>
+            {!choices.length && (
+              <span className="text-muted-foreground">
+                No one else in your organisation may review it.
+              </span>
+            )}
           </div>
         ) : (
           <>
@@ -318,6 +327,7 @@ function ReviewPanel({
                   </Button>
                   <Button
                     size="sm"
+                    disabled={!deciding}
                     onClick={() =>
                       run(() => repo.reports.decide(id, version, "Approved", note), "Approved")
                     }
@@ -327,6 +337,7 @@ function ReviewPanel({
                   <Button
                     size="sm"
                     variant="outline"
+                    disabled={!deciding}
                     onClick={() =>
                       run(() => repo.reports.decide(id, version, "Rejected", note), "Rejected")
                     }
@@ -334,6 +345,11 @@ function ReviewPanel({
                     Reject
                   </Button>
                 </div>
+                {!deciding && (
+                  <p className="text-muted-foreground">
+                    Only {review.reviewer}, the assigned reviewer, may approve or reject.
+                  </p>
+                )}
               </div>
             )}
           </>
