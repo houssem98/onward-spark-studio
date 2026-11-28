@@ -355,7 +355,7 @@ No finding is critical today only because no bank's own data is read: production
   - K29: `verifiedLabel` counts no open items (`src/lib/evidence-policy.ts#export const verifiedLabel = (findings: EvidenceState[], signoff: unknown) =>`); only tests call it, and the report's own label is graded through `buildReport`.
 - Fix: L8 T3 for K6, which needs a second user; L6 T3 for K12 and K22, where source certification and freshness reach the policy, K22 after the human's ruling; L8 T10 for K27; K14, K20, K23, K25 and K29 have no task of their own, and L8 T6's whole-app review attacks them again
 - Demo: open · K6 (`src/lib/review.ts#if (!s.reviewer.trim()) return "Name a reviewer.";`) and the rest
-- Production: open · reviews refuse (`src/repo/production.ts#submit: notConfigured,`), so K6 and K20 wait on L14 T5b; K22, K27 and K29 are in code production runs (`src/lib/evidence-policy.ts#else if (!backing.some((s) => isFresh(s, a.today)))`); K23 and K25 live on the performance page, which production does not load (corrected by the L13 T5 council)
+- Production: open · K6 fixed in L14 T5b: a reviewer is picked from the list the database holds, never typed (`src/repo/production.ts#is not on your organisation's reviewer list.`), held by `src/test/l14-t5b-review.test.ts#goes to a reviewer of the org, who alone approves it, once; another org sees and does nothing`; K20 stands, the buttons unchanged; K22, K27 and K29 are in code production runs (`src/lib/evidence-policy.ts#else if (!backing.some((s) => isFresh(s, a.today)))`); K23 and K25 live on the performance page, which production does not load (corrected by the L13 T5 council)
 - Status: open
 
 ### F49 · medium · A High drift alert asserts a PSI breach the app's own PSI contradicts

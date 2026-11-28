@@ -6,7 +6,7 @@ import {
 } from "@/lib/evidence-policy";
 import type { Investigation } from "@/data/investigations";
 import type { ReportSnapshot, ReportVersion } from "@/lib/report";
-import { validAction } from "@/lib/review";
+import { validAction, type Review } from "@/lib/review";
 
 const today = () => new Date().toISOString().slice(0, 10);
 import { supabase, supabaseAs } from "./supabase";
@@ -67,6 +67,9 @@ async function every<T>(
     if (got.length < PAGE) return rows;
   }
 }
+
+const reviewerList = async () =>
+  ok(await db().rpc("org_reviewers")) as { id: string; name: string }[];
 
 /** An update that row-level security refuses matches no row and reports no error; say so. */
 function changed({ data, error }: { data: unknown[] | null; error: unknown }) {
@@ -200,21 +203,61 @@ export const productionRepo: Repository = {
       );
     },
   },
-  // Versions are stored (L6 T4a); reviews are not yet, so submit, comment and decide still refuse.
+  // Versions are stored since L6 T4a, reviews since L14 T5b.
   reports: {
     create: async (r) => {
       const table = db().from("reports");
       ok(await table.insert({ ...r, state: storedState(r.state) }));
     },
-    read: async () => ({
-      versions: (
-        await every((a, b) =>
+    read: async () => {
+      const [versions, reviews, steps, reviewers] = await Promise.all([
+        every((a, b) =>
           db().from("report_versions").select(VERSION).order("report").order("version").range(a, b),
-        )
-      ).map(toVersion),
-      reviews: [],
-      reviewers: [],
-    }),
+        ),
+        every((a, b) =>
+          db()
+            .from("report_reviews")
+            .select("report, version, submitted_by_name, reviewer_name, at")
+            .order("report")
+            .order("version")
+            .range(a, b),
+        ),
+        every((a, b) =>
+          db()
+            .from("review_steps")
+            .select("report, version, kind, by_name, at, text")
+            .order("id")
+            .range(a, b),
+        ),
+        reviewerList(),
+      ]);
+      return {
+        versions: versions.map(toVersion),
+        reviews: reviews.map((r): Review => {
+          const mine = steps.filter((s) => s.report === r.report && s.version === r.version);
+          const d = mine.find((s) => s.kind !== "comment");
+          return {
+            report: r.report,
+            version: r.version,
+            submittedBy: r.submitted_by_name,
+            reviewer: r.reviewer_name,
+            at: r.at,
+            comments: mine
+              .filter((s) => s.kind === "comment")
+              .map((s) => ({ by: s.by_name, at: s.at, text: s.text })),
+            ...(d && {
+              decision: {
+                decision: d.kind as "Approved" | "Rejected",
+                by: d.by_name,
+                at: d.at,
+                comment: d.text,
+              },
+            }),
+          };
+        }),
+        reviewers: reviewers.map((r) => r.name),
+      };
+    },
     save: async (id, snapshot) => {
       const versions = db().from("report_versions");
       if (snapshot.report.id !== id)
@@ -228,9 +271,25 @@ export const productionRepo: Repository = {
         .single();
       return toVersion(ok(row));
     },
-    submit: notConfigured,
-    comment: notConfigured,
-    decide: notConfigured,
+    // The database holds who may review and refuses every step separation of duties forbids
+    // (`supabase/migrations/20261128140000_report_reviews.sql`); a reviewer is picked from its list,
+    // never typed.
+    submit: async (id, version, reviewer) => {
+      const named = (await reviewerList()).filter((r) => r.name === reviewer);
+      if (named.length !== 1)
+        throw new Error(`${reviewer || "No one"} is not on your organisation's reviewer list.`);
+      ok(await db().from("report_reviews").insert({ report: id, version, reviewer: named[0]!.id }));
+    },
+    comment: async (id, version, text) => {
+      ok(await db().from("review_steps").insert({ report: id, version, kind: "comment", text }));
+    },
+    decide: async (id, version, decision, comment) => {
+      ok(
+        await db()
+          .from("review_steps")
+          .insert({ report: id, version, kind: decision, text: comment }),
+      );
+    },
   },
   audit: {
     read: async () =>
