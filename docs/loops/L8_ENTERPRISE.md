@@ -9,16 +9,17 @@ Deciding rule, fixed before T1 starts: T0 to T7, T11 and T12 are ticked, `npm ru
 ## Current state (read 2026-10-28; T0 re-verifies)
 
 - No CI workflow exists in the repository; the only gate is local `npm run gate` (`package.json#"gate":`).
+- Refreshed by L13 T4 (2026-11-28): since L9 T2 the gate runs a Playwright browser sweep (`package.json#"e2e": "playwright test"`); since L6 T3 a Source Health page shows each connector's last success (`src/lib/source-runs.server.ts#Source health is not tracked`); since L13 T2 every finding states its demo and production status (`src/test/trust-findings.test.ts#states each finding's demo and production status with a citation, and Status sums them`), and after L13 T3 eight highs read open: F2, F4, F6, F9, F10, F27, F28 and F29, of which F4 and F28 also happen in production.
 
 ## Tasks
 
 - [ ] T0 Re-verify. needs: none. Run graph-lint and refresh citations L6 and L7 changed. Evidence: graph-lint exits 0.
 - [ ] T1 (human) CI. needs: T0. Approve a workflow that runs `npm run gate` on every push; the loop writes the file, the human pushes. Evidence: the human's line with the green CI run.
-- [ ] T2 (human) Browser E2E. needs: T0. Approve an E2E runner (a new dependency). Evidence: the decision line.
+- [ ] T2 (human) Browser E2E. needs: T0. Corrected by L13 T4: the gate's Playwright sweep is the runner and is already a dependency, so nothing new is approved; confirm it is L8's E2E runner, or name what it lacks. Evidence: the decision line.
 - [ ] T3 E2E golden path. needs: T2. Sign in, ask the flagship question, review and approve as a second user, export; at 1440 px and 390 px. Evidence: the E2E command exits 0.
-- [ ] T4 Observability. needs: T0. Structured server logs with correlation ids from request to audit event; connector health and errors visible to admins. Evidence: tests: one request's correlation id appears in its log lines and its audit event.
+- [ ] T4 Observability. needs: T0. Structured server logs with correlation ids from request to audit event; connector health and errors visible to admins, building on the Source Health page rather than beside it. Evidence: tests: one request's correlation id appears in its log lines and its audit event.
 - [ ] T5 Budgets. needs: T3. Bundle-size and accessibility budgets that fail the gate when exceeded. Evidence: the budget script quoted failing on a deliberate overage, then passing.
-- [ ] T6 Security review. needs: T4. A different model, in at least 3 independent runs, reviews the whole app against the attack list; every critical and high finding is fixed with a test. Evidence: `docs/audit/TRUST_FINDINGS.md` (new) shows zero open critical or high, enforced by its test.
+- [ ] T6 Security review. needs: T4. A different model, in at least 3 independent runs, reviews the whole app against the attack list; every critical and high finding is fixed with a test. Evidence: `docs/audit/TRUST_FINDINGS.md` shows zero critical or high finding open in either environment, enforced by a test grown from L13 T2's that fails while any critical or high finding's Demo or Production line reads open.
 - [ ] T7 Runbooks. needs: T6. Deployment guide, data-source limitations, incident response and the backup drill record in `docs/ops/` (new). Evidence: graph-lint exits 0; the human's incident drill line.
 - [ ] T8 (human) Pilot signoff. needs: T1, T5, T7, T10, T12. Evidence: the signoff line in the Journal.
 - [ ] T9 (human) Server-side evidence policy. needs: T0. From L4 T6c (C9): production cannot reach VERIFIED, because the policy runs in the client and the database refuses every new VERIFIED (`docs/loops/L4_EVIDENCE.md#so production cannot reach VERIFIED`). Approve where the policy runs on the server, a database function or a service (I7), so that only it can write VERIFIED. Evidence: the decision line in the Journal.

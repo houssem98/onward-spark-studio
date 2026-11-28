@@ -95,7 +95,7 @@ The human pasted the bank-integration guide again (src/2new-elit-roadmap.md). 38
 | Production adapter | 19 methods refuse: finance, credit, crime, datasets, models (all but decide) and reviews | `src/repo/production.ts#submit: notConfigured,` |
 | Trust findings | 48 findings, 25 open: high F2, F4, F6, F9, F10, F26, F27, F28 and F29; 11 medium; 5 low. Status says nothing about environment | `src/test/trust-findings.test.ts#- Status: (open` |
 | Capability matrix | The table has 38 rows (16 routes, 16 controls, 6 exports; 1 implemented, 24 partial, 13 mocked). The count line said 33 until L13 T1, which computes it in a test | `src/test/capability-matrix.test.ts#states in its Counts line the counts its tables hold` |
-| L8 ledger | Written 2026-10-28. T2 asks the human to approve an E2E runner that the gate already runs, and T6 names an existing file as new | `package.json#"e2e": "playwright test"`, `docs/loops/L8_ENTERPRISE.md#Approve an E2E runner (a new dependency)` |
+| L8 ledger | Written 2026-10-28. T2 asked the human to approve an E2E runner that the gate already runs, and T6 named an existing file as new; both corrected in L13 T4 | `package.json#"e2e": "playwright test"`, `docs/loops/L8_ENTERPRISE.md#the gate's Playwright sweep is the runner` |
 | CI | None. The only gate is the local `npm run gate` | `package.json#"gate":` |
 | Production labels | The footer and header say synthetic and fictional, with no environment check | `src/components/AppShell.tsx#Proof of concept. All data is synthetic` |
 | Session | Lives in the browser only, so a reload's server render shows sign-in | `docs/audit/CAPABILITY_MATRIX.md#the session lives in the browser only, so a server render sees none` |
