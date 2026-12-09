@@ -6,9 +6,10 @@ Target: a bank's own file reaches the overview in production through an import t
 
 Deciding rule, fixed before T2 starts: T0 to T9 are ticked, T8b included, `npm run gate` exits 0, and the human's signoff line (T10) is in the Journal.
 
-## Current state (read 2026-11-22; T0 re-verifies)
+## Current state (read 2026-11-22; re-verified 2026-11-29 by T0, with L14 at T6)
 
 - Nothing takes a bank's file: no route, server function or table imports one, and production refuses the bank's own finance and credit (`src/repo/production.ts#credit: { read: notConfigured },`).
+- Since L14 T5 the server reads one kind of file: a listed bank's public quarterly filing (`src/lib/tn-connector.server.ts#pdfItems(new Uint8Array(await doc.res.arrayBuffer()))`), which production's overview shows (`src/repo/production.ts#filings: async () => {`). These figures are public filings, not the bank's own; T8 never sums the two.
 - `package.json` holds no CSV or spreadsheet parser; a spreadsheet format would be a new dependency (I7).
 - Real customer data is an escalation (`docs/LOOP_CONVENTIONS.md#licensed peer data, real customer data`). Every file this loop handles is synthetic.
 - Tenancy is tested org against org on the test project (`src/test/tenancy.test.ts#Runs against the bankintelli-test project`); new tables join that test.
@@ -29,3 +30,6 @@ Deciding rule, fixed before T2 starts: T0 to T9 are ticked, T8b included, `npm r
 - [ ] T10 (human) Signoff. needs: T9. The human imports a synthetic file in production mode, sees the overview reconcile to its control totals, imports it again and sees nothing new, and a user of another organisation sees none of it. Evidence: the signoff line in the Journal.
 
 ## Journal
+- 2026-11-29 · L15/T0 · started T0 · tick 1 of 16 · tree clean at 25ffd43; gate red last tick (L14/T7, on the machine: dropped frames with Chrome open); L14 is not ticked, so driver rule 1 would keep L15 waiting, and the human's decision of 2026-11-29 starts it: "go for bank intake and later i will rerun other loop"
+- 2026-12-08 · L15/T0 · failed · gate red twice, on the test project, never on the code: run 6 (Chrome and Epic stopped, 5.65 GB free) `Tests  26 failed | 590 passed | 36 skipped (652)`, every failure `getaddrinfo ENOTFOUND ftqaelgrqcnbihfwdgqb.supabase.co`, the project `INACTIVE` (paused for inactivity) and restored on the human's approval this tick; run 7 (5.35 GB free, project `ACTIVE_HEALTHY`) `Tests  11 failed | 623 passed | 18 skipped (652)`, every failure `AuthApiError: Request rate limit reached`; both runs `graph-lint: clean` (934 citations) and lint `0 errors, 12 warnings` · commit none · no code changed; the two runs failed differently, the second as L13/T0's first run did on 2026-11-28 with a project minutes out of pause · Direction: the goal stands · Next: T0 again after the auth rate-limit window; the same failure again with nothing new is Stall
+- 2026-12-08 · L15/T0 · blocked · gate red: run 8 (Chrome and Epic stopped, 5.53 GB free, project `ACTIVE_HEALTHY`, about 15 min after run 7) `Tests  3 failed | 648 passed | 1 skipped (652)`, all three `AuthApiError: Request rate limit reached` (l14-t5b-review C3, C13 and C10; persistence's audit event), `graph-lint: clean`, lint `0 errors, 12 warnings` · commit none · no code changed; run 7's failure again, fewer rows and nothing new, so Stall: the loop stops and asks the human to choose between waiting out a longer window before the next run and raising the test project's auth rate limits in its dashboard · Direction: the goal stands · Next: T0 again on the human's word
