@@ -247,6 +247,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
   copilotBus.ask = ask;
 
+  // WCAG 2.4.11: keyboard focus scrolls clear of the sticky banner and header, whose height
+  // changes when the banner rewraps.
+  const sticky = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = sticky.current!;
+    const ro = new ResizeObserver(() =>
+      document.documentElement.style.setProperty("scroll-padding-top", `${el.offsetHeight}px`),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <div className="flex min-h-screen">
       <a
@@ -286,7 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-20">
+        <div ref={sticky} className="sticky top-0 z-20">
           <EnvironmentBanner environment={repo.environment} />
           <header className="no-print flex h-16 items-center gap-3 border-b bg-card px-4 md:px-6">
             <button
