@@ -119,7 +119,11 @@ export function checkItems(list, where) {
   return errs;
 }
 
-export function mermaidEdges(text) {
+export function mermaidEdges(text, node = "L") {
+  const edge = new RegExp(
+    `(${node}\\d+[a-z]?)(?:\\[[^\\]]*\\])?\\s*-->\\s*(${node}\\d+[a-z]?)`,
+    "g",
+  );
   const edges = new Set();
   let inside = false;
   for (const line of lines(text)) {
@@ -132,22 +136,44 @@ export function mermaidEdges(text) {
       continue;
     }
     if (!inside) continue;
-    for (const m of line.matchAll(/(L\d+)(?:\[[^\]]*\])?\s*-->\s*(L\d+)/g))
-      edges.add(`${m[1]}->${m[2]}`);
+    for (const m of line.matchAll(edge)) edges.add(`${m[1]}->${m[2]}`);
   }
   return edges;
 }
+
+/** Diagram lines with an arrow that the edge pattern does not read, so they would go unchecked. */
+export function unread(text, node) {
+  const out = [];
+  let inside = false;
+  for (const line of lines(text)) {
+    if (/^```mermaid/.test(line)) inside = true;
+    else if (inside && /^```/.test(line)) inside = false;
+    else if (
+      inside &&
+      /--|==|-\./.test(line) &&
+      mermaidEdges("```mermaid\n" + line + "\n```", node).size === 0
+    )
+      out.push(line);
+  }
+  return out;
+}
+
+/** Where a diagram and the "needs:" lines disagree, both ways. */
+const drift = (list, have, where) => {
+  const errs = [];
+  const want = new Set(list.flatMap((i) => (i.needs ?? []).map((n) => `${n}->${i.id}`)));
+  for (const e of want) if (!have.has(e)) errs.push(`${where}: diagram is missing edge ${e}`);
+  for (const e of have)
+    if (!want.has(e)) errs.push(`${where}: diagram has edge ${e} that no "needs:" declares`);
+  return errs;
+};
 
 export function lintGraph(graphText, read, where = "docs/LOOP_GRAPH.md") {
   const errs = [];
   const loops = items(graphText).filter((i) => i.id.startsWith("L"));
   if (loops.length === 0) errs.push(`${where}: no loops`);
   errs.push(...checkItems(loops, where));
-  const want = new Set(loops.flatMap((l) => (l.needs ?? []).map((n) => `${n}->${l.id}`)));
-  const have = mermaidEdges(graphText);
-  for (const e of want) if (!have.has(e)) errs.push(`${where}: diagram is missing edge ${e}`);
-  for (const e of have)
-    if (!want.has(e)) errs.push(`${where}: diagram has edge ${e} that no "needs:" declares`);
+  errs.push(...drift(loops, mermaidEdges(graphText), where));
   for (const l of loops) {
     if (!l.ledger) {
       errs.push(`${where}: ${l.id} names no ledger`);
@@ -162,6 +188,13 @@ export function lintGraph(graphText, read, where = "docs/LOOP_GRAPH.md") {
     if (tasks.length === 0) errs.push(`${l.ledger}: no tasks`);
     errs.push(...checkItems(tasks, l.ledger));
     for (const k of tasks) if (!k.evidence) errs.push(`${l.ledger}: ${k.id} has no "Evidence:"`);
+    // A ledger may draw its task graph; once drawn, it is checked like the loop graph.
+    const taskEdges = mermaidEdges(t, "T");
+    if (taskEdges.size) errs.push(...drift(tasks, taskEdges, l.ledger));
+    else if (/^```mermaid/m.test(t))
+      errs.push(`${l.ledger}: its diagram has no edge graph-lint can read`);
+    for (const line of unread(t, "T"))
+      errs.push(`${l.ledger}: diagram line graph-lint cannot read: ${line.trim()}`);
     if (l.done && tasks.some((k) => !k.done))
       errs.push(`${where}: ${l.id} is ticked but ${l.ledger} has open tasks`);
   }
@@ -169,7 +202,9 @@ export function lintGraph(graphText, read, where = "docs/LOOP_GRAPH.md") {
 }
 
 function selfCheck() {
+  let n = 0;
   const assert = (got, want, msg) => {
+    n++;
     if (JSON.stringify(got) !== JSON.stringify(want)) {
       console.error(`FAIL ${msg}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
       process.exit(1);
@@ -259,8 +294,30 @@ function selfCheck() {
     ["docs/LOOP_GRAPH.md: L0 is ticked but l.md has open tasks"],
     "loop cannot close with open tasks",
   );
+  const drawn = (diagram) => ({
+    "l.md":
+      "- [ ] T0 a. needs: none. Evidence: x\n- [ ] T1 b. needs: T0. Evidence: x\n```mermaid\n" +
+      diagram +
+      "\n```",
+  });
+  const solo = "- [ ] L0 a. ledger: `l.md` · needs: none.\n```mermaid\n```";
+  assert(
+    lintGraph(solo, (f) => drawn("  T0[a] --> T1[b]")[f] ?? null),
+    [],
+    "ledger diagram passes",
+  );
+  assert(
+    lintGraph(solo, (f) => drawn("  T1 --> T0")[f] ?? null).length,
+    2,
+    "ledger diagram drift fails both ways",
+  );
+  assert(
+    lintGraph(solo, (f) => drawn('  T0("a") -.-> T1')[f] ?? null).length > 0,
+    true,
+    "an arrow graph-lint cannot read fails instead of passing unchecked",
+  );
 
-  console.log("graph-lint self-check: 23 assertions passed");
+  console.log(`graph-lint self-check: ${n} assertions passed`);
 }
 
 if (process.argv.includes("--self-check")) {
@@ -283,9 +340,11 @@ const read = (f) => {
   return cache.get(f);
 };
 
-const docs = ["BANKINTELLI_LOOP.md", ...(existsSync("docs") ? walk("docs") : [])].filter(
-  (f) => read(f) !== null,
-);
+const docs = [
+  "BANKINTELLI_LOOP.md",
+  "GATEWAY_LOOP.md",
+  ...(existsSync("docs") ? walk("docs") : []),
+].filter((f) => read(f) !== null);
 const errs = [];
 const mix = { file: 0, "line range": 0, literal: 0, planned: 0 };
 for (const f of docs)

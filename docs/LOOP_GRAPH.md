@@ -17,7 +17,7 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 3. If no such task exists in the active loop, try the next unticked loop whose needs are all ticked. If none has an agent task, stop and escalate, naming the (human) tasks that block.
 4. Only the human ticks a loop line, after that loop's signoff task is ticked and `npm run gate` passes. Exception: under the human's delegation of 2026-11-09 (`docs/LOOP_CONVENTIONS.md`), the loop does Signoff tasks and ticks loop lines itself, each marked "delegated signoff, not reviewed by the human"; other (human) tasks still stop it.
 5. A loop's budget is ticks (entries in its Journal) or spend, whichever runs out first. The author picked these defaults; they are not cost estimates. Edit them here.
-6. Tracks. L0 to L8 and L13 to L15 are the trust program, L13 to L15 listed before the design track so the driver reaches them first; L9 to L12 are the design track, L9 to L11 from `docs/roadmap/DESIGN_MOTION_ROADMAP.md` and L12 from the human's unslop audit. `BANKINTELLI_LOOP.md` applies rules 1 to 3 over every loop; `BANKINTELLI_DESIGN_LOOP.md` applies them over L9 to L12 only and, when none has an agent task, stops and escalates instead of crossing into the trust program. Run one driver at a time: both write to the same tree and index.
+6. Tracks. L0 to L8 and L13 to L15 are the trust program, L13 to L15 listed before the design track so the driver reaches them first; L9 to L12 are the design track, L9 to L11 from `docs/roadmap/DESIGN_MOTION_ROADMAP.md` and L12 from the human's unslop audit. `BANKINTELLI_LOOP.md` applies rules 1 to 3 over every loop; `BANKINTELLI_DESIGN_LOOP.md` applies them over L9 to L12 only and, when none has an agent task, stops and escalates instead of crossing into the trust program. `GATEWAY_LOOP.md` applies them over L16 only, the gateway track, and stops the same way. Run one driver at a time: all three write to the same tree and index.
 
 ## Loops
 
@@ -33,6 +33,7 @@ Phases come from `BankIntelli_Elite_Premium_Design_Roadmap.md`; the plan and tod
 - [x] L13 Ledger Truth. ledger: `docs/loops/L13_LEDGER_TRUTH.md` · needs: L5. · budget 9 ticks or $13 (raised from 8 on 2026-11-28 for T6, the human's "fix everything and continue") · `docs/roadmap/NEXT_ROADMAP.md#Phase 1: L13 Ledger Truth` · ticked 2026-11-28: delegated signoff, not reviewed by the human
 - [ ] L14 Production Honesty. ledger: `docs/loops/L14_PRODUCTION_HONESTY.md` · needs: L13. · budget 12 ticks or $15 · `docs/roadmap/NEXT_ROADMAP.md#Phase 2: L14 Production Honesty`
 - [ ] L15 Bank Intake. ledger: `docs/loops/L15_BANK_INTAKE.md` · needs: L14. · budget 16 ticks or $20 · `docs/roadmap/NEXT_ROADMAP.md#Phase 3: L15 Bank Intake` · started 2026-11-29 before L14 is ticked, by the human's decision ("go for bank intake and later i will rerun other loop"); L14 T7 waits on its gate
+- [ ] L16 Gateway. ledger: `docs/loops/L16_GATEWAY.md` · needs: L13. · budget 22 ticks or $30 · `docs/roadmap/GATEWAY_ROADMAP.md#4. Acceptance table` · added 2026-12-10 at the human's request for a core-banking gateway; it needs L13 and not L14, because L14's open task is a gate rerun and the gateway changes no label L14 owns
 - [x] L9 Craft. ledger: `docs/loops/L9_CRAFT.md` · needs: L1, L2. · budget 22 ticks or $25 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 9 --- Craft: art direction, browser proof and premium surfaces`
 - [x] L10 Motion. ledger: `docs/loops/L10_MOTION.md` · needs: L9. · budget 18 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 10 --- Motion: tokens, primitives and choreography`
 - [x] L11 Explain. ledger: `docs/loops/L11_EXPLAIN.md` · needs: L10. · budget 15 ticks or $20 · `docs/roadmap/DESIGN_MOTION_ROADMAP.md#Phase 11 --- Explain: reconciling, animated model explanations` · ticked 2026-11-09: delegated signoff, not reviewed by the human
@@ -57,6 +58,7 @@ flowchart LR
   L13 --> L14[L14 Production Honesty]
   L14 --> L8
   L14 --> L15[L15 Bank Intake]
+  L13 --> L16[L16 Gateway]
   L1 --> L9[L9 Craft]
   L2 --> L9
   L9 --> L10[L10 Motion]
