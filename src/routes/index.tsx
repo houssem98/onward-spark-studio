@@ -103,7 +103,12 @@ function Glance({ dq, growth: g }: { dq: number | null; growth: number | null })
             strokeDasharray={`${t * 100} 100`}
             className="glance-arc"
           />
-          <circle cx={60 + 48 * Math.cos(a)} cy={62 - 48 * Math.sin(a)} r={3.5} className="glance-dot" />
+          <circle
+            cx={60 + 48 * Math.cos(a)}
+            cy={62 - 48 * Math.sin(a)}
+            r={3.5}
+            className="glance-dot"
+          />
         </svg>
         <p className="num -mt-5 text-lg font-semibold">{fmtFixed(dq)}</p>
         <p className="text-caption text-muted-foreground">Data quality · score /100</p>

@@ -122,7 +122,11 @@ describe("No continuous loops", () => {
     expect(looping).toEqual([]);
   });
 
-  it("nothing in src loops, except the loading skeleton's shimmer", () => {
+  // One named exception, the human's ruling of 2026-12-10 ("i wwnat the desgin rest teh same as its
+  // right now"): the dark overview card's gold border orbits, as 8bea384 drew it. It is pinned to
+  // this exact line, so any other loop, or any change to this one, still fails; reduced motion stops
+  // it through the global rule in src/styles.css.
+  it("nothing in src loops, except the loading skeleton's shimmer and the dark card's orbit", () => {
     const files = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)],
@@ -137,7 +141,9 @@ describe("No continuous loops", () => {
           .filter((line) => LOOPING.test(line))
           .map((line) => `${f}: ${line.trim()}`),
       );
-    expect(found).toEqual([]);
+    expect(found).toEqual([
+      `${join("src", "styles.css")}: animation: orbit var(--duration-orbit) var(--ease-orbit) infinite;`,
+    ]);
   });
 });
 

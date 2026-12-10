@@ -8,6 +8,8 @@ import { pdfItems, readLatestFiled } from "@/lib/tn-connector.server";
 import { FILED_ROWS, parseFiled } from "@/lib/tn-filings";
 import type { SourceRun } from "@/lib/source-runs.server";
 
+import { clientAs } from "./session";
+
 // L14 T5: each org's bank from its filings. Recorded on 2026-11-10: BIAT's listing and statement and
 // the BCT's rate; every other bank's listing answers 404 here. STB's statement is read from disk.
 const rec = (f: string) => readFileSync(`src/test/recorded/tn/${f}`);
@@ -39,6 +41,11 @@ const token = async (who: "ANALYST" | "INVESTIGATOR") => {
   });
   if (error) throw error;
   return { db, bearer: `Bearer ${data.session.access_token}` };
+};
+// The shared session, for every test that does not sign out (L16 T0); `token` is for C9, which does.
+const shared = async (who: "ANALYST" | "INVESTIGATOR") => {
+  const db = await clientAs(who);
+  return { db, bearer: `Bearer ${(await db.auth.getSession()).data.session?.access_token}` };
 };
 
 describe("each org's bank from its filings (L14 T5)", { timeout: 60_000 }, () => {
@@ -82,8 +89,8 @@ describe("each org's bank from its filings (L14 T5)", { timeout: 60_000 }, () =>
   });
 
   it("knows each org's bank from the database, and refuses a caller with no session", async () => {
-    const a = await token("ANALYST");
-    const b = await token("INVESTIGATOR");
+    const a = await shared("ANALYST");
+    const b = await shared("INVESTIGATOR");
     expect((await a.db.rpc("my_bank")).data).toBe("3126");
     expect((await b.db.rpc("my_bank")).data).toBe("3136");
     expect((await handleBank(new Request("http://x/api/bank"), opts)).status).toBe(401);

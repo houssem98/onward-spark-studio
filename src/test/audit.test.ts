@@ -1,25 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
-import { loadEnv } from "vite";
 import { describe, expect, it } from "vitest";
+
+import { clientAs } from "./session";
 
 // Runs against the bankintelli-test project as Bravo's users: the validator may export, the
 // investigator may not.
-const env = loadEnv("test", process.cwd(), "");
 const run = Date.now().toString(36);
 
-async function as(who: "INVESTIGATOR" | "VALIDATOR") {
-  const db = createClient(
-    env["VITE_SUPABASE_URL"] ?? "",
-    env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
-    { auth: { persistSession: false } },
-  );
-  const { error } = await db.auth.signInWithPassword({
-    email: env[`TEST_${who}_EMAIL`] ?? "",
-    password: env[`TEST_${who}_PASSWORD`] ?? "",
-  });
-  if (error) throw error;
-  return db;
-}
+const as = (who: "INVESTIGATOR" | "VALIDATOR") => clientAs(who);
 
 const FIELDS = "actor, authority, action, entity, outcome, correlation_id";
 

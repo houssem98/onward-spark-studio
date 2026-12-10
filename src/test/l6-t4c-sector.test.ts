@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
-import { loadEnv } from "vite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Investigation, Report } from "@/data/investigations";
 import { withPolicyStates } from "@/lib/evidence-policy";
@@ -11,7 +9,9 @@ import { LISTED_BANKS } from "@/lib/tn-filings";
 import { openSectorInvestigation, sectorInvestigation } from "@/lib/tn-investigation";
 import { demoRepo } from "@/repo/demo";
 import { productionRepo } from "@/repo/production";
-import { signIn, signOut } from "@/repo/supabase";
+import { supabase } from "@/repo/supabase";
+
+import { clientAs, putSession } from "./session";
 
 // L6 T4c: the listed banks' latest quarter as an investigation and its report. Recorded on 2026-11-10:
 // BIAT's listing and statement and the BCT's rate; every other bank's listing answers 404 here.
@@ -27,12 +27,10 @@ const recorded = vi.fn<typeof fetch>(async (u) => {
 const TODAY = "2026-11-10";
 const read = () =>
   readSector({ fetch: recorded, sleep: async () => {}, now: () => new Date(`${TODAY}T09:00:00Z`) });
-const env = loadEnv("test", process.cwd(), "");
 const run = Date.now().toString(36).toUpperCase();
 
-describe("the sector investigation (L6 T4c)", () => {
-  afterEach(() => signOut());
-
+// Each test makes several round trips to the project, more than 5 s under the gate's load (L16 T0).
+describe("the sector investigation (L6 T4c)", { timeout: 20_000 }, () => {
   it("makes each read bank's figure a finding the policy assesses against its filing", async () => {
     const { inv, report } = sectorInvestigation(await read(), {
       suffix: "T1",
@@ -84,7 +82,7 @@ describe("the sector investigation (L6 T4c)", () => {
   });
 
   it("is stored in production, its states set by the policy on every read", async () => {
-    await signIn(env["TEST_INVESTIGATOR_EMAIL"] ?? "", env["TEST_INVESTIGATOR_PASSWORD"] ?? "");
+    await putSession(supabase(), "INVESTIGATOR");
     const { inv, report } = sectorInvestigation(await read(), {
       suffix: `T-${run}`,
       owner: "Test Investigator",
@@ -96,17 +94,7 @@ describe("the sector investigation (L6 T4c)", () => {
     expect(back.reports.map((r) => r.id)).toContain(report.id);
     const stored = back.investigations.find((i) => i.id === inv.id)!;
     expect(stored.findings.map((f) => f.state)).toContain("VERIFIED");
-    const raw = createClient(
-      env["VITE_SUPABASE_URL"] ?? "",
-      env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
-      {
-        auth: { persistSession: false },
-      },
-    );
-    await raw.auth.signInWithPassword({
-      email: env["TEST_INVESTIGATOR_EMAIL"] ?? "",
-      password: env["TEST_INVESTIGATOR_PASSWORD"] ?? "",
-    });
+    const raw = await clientAs("INVESTIGATOR");
     const { data } = await raw.from("investigations").select("findings").eq("id", inv.id).single();
     expect(JSON.stringify(data?.findings)).not.toMatch(/"state":"VERIFIED"/);
     const v = await productionRepo.reports.save(report.id, {

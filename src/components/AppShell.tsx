@@ -426,7 +426,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <svg className="absolute size-0">
             <filter id="horizon-ripple" colorInterpolationFilters="sRGB">
               <feTurbulence type="fractalNoise" baseFrequency="0.2 0.02" numOctaves={2} seed={4} />
-              <feDisplacementMap in="SourceGraphic" scale={5} xChannelSelector="R" yChannelSelector="G" />
+              <feDisplacementMap
+                in="SourceGraphic"
+                scale={5}
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
             </filter>
           </svg>
         </div>

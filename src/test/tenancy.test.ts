@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { loadEnv } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { putSession } from "./session";
+
 // Runs against the bankintelli-test project, seeded by `supabase/seed.sql`: one synthetic record per
 // table in each of two orgs. Org A's user is a credit analyst, org B's an investigator, so a refusal
 // of org B is the tenant check, not a missing role.
@@ -24,13 +26,8 @@ beforeAll(async () => {
   for (const [db, who] of [
     [orgA, "ANALYST"],
     [orgB, "INVESTIGATOR"],
-  ] as const) {
-    const { error } = await db.auth.signInWithPassword({
-      email: env[`TEST_${who}_EMAIL`] ?? "",
-      password: env[`TEST_${who}_PASSWORD`] ?? "",
-    });
-    if (error) throw error;
-  }
+  ] as const)
+    await putSession(db, who);
 });
 
 describe.each(tables)("$table", ({ table, text, a, b }) => {

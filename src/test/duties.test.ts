@@ -1,29 +1,18 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { loadEnv } from "vite";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
+
+import { clientAs } from "./session";
 
 // Runs against the bankintelli-test project. Bravo's investigator makes and submits work, its
 // validator and admin both may approve, so a refusal is the separation of duties, not a role.
 // Alpha's analyst stands for a second org.
-const env = loadEnv("test", process.cwd(), "");
 const run = Date.now().toString(36);
 const users = ["INVESTIGATOR", "VALIDATOR", "ADMIN", "ANALYST"] as const;
 type User = (typeof users)[number];
 const db = {} as Record<User, SupabaseClient>;
 
 beforeAll(async () => {
-  for (const who of users) {
-    db[who] = createClient(
-      env["VITE_SUPABASE_URL"] ?? "",
-      env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
-      { auth: { persistSession: false } },
-    );
-    const { error } = await db[who].auth.signInWithPassword({
-      email: env[`TEST_${who}_EMAIL`] ?? "",
-      password: env[`TEST_${who}_PASSWORD`] ?? "",
-    });
-    if (error) throw error;
-  }
+  for (const who of users) db[who] = await clientAs(who);
 });
 
 /** Work of this kind made by `maker`: a model is only a name; a report or an action is a row. */

@@ -1,37 +1,21 @@
-import { createClient } from "@supabase/supabase-js";
-import { loadEnv } from "vite";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { Investigation } from "@/data/investigations";
 import { productionRepo } from "@/repo/production";
-import { signIn, signOut } from "@/repo/supabase";
+import { supabase } from "@/repo/supabase";
+
+import { clientAs, putSession } from "./session";
 
 // Runs against the bankintelli-test project as Bravo's users. Each run writes rows under its own
 // tag; nothing here deletes, because no client may.
-const env = loadEnv("test", process.cwd(), "");
 const run = Date.now().toString(36);
-const as = (who: "INVESTIGATOR" | "VALIDATOR") =>
-  signIn(env[`TEST_${who}_EMAIL`] ?? "", env[`TEST_${who}_PASSWORD`] ?? "");
+const as = (who: "INVESTIGATOR" | "VALIDATOR") => putSession(supabase(), who);
 
-/** A second client with its own session, so a read back comes from the server, not this one's memory. */
-async function fresh() {
-  const db = createClient(
-    env["VITE_SUPABASE_URL"] ?? "",
-    env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
-    {
-      auth: { persistSession: false },
-    },
-  );
-  await db.auth.signInWithPassword({
-    email: env["TEST_INVESTIGATOR_EMAIL"] ?? "",
-    password: env["TEST_INVESTIGATOR_PASSWORD"] ?? "",
-  });
-  return db;
-}
+/** A second client of its own, so a read back comes from the server, not this one's memory. */
+const fresh = () => clientAs("INVESTIGATOR");
 
-describe("persistence", () => {
-  afterEach(() => signOut());
-
+// Each test makes several round trips to the project, more than 5 s under the gate's load (L16 T0).
+describe("persistence", { timeout: 20_000 }, () => {
   it("an investigation and its status change outlive the client that made them", async () => {
     await as("INVESTIGATOR");
     const inv: Investigation = {

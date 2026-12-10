@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
-import { loadEnv } from "vite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { exportNotice } from "@/lib/calc";
 import { buildReport } from "@/lib/report";
@@ -9,30 +7,17 @@ import { readSector } from "@/lib/tn-connector.server";
 import { openSectorInvestigation } from "@/lib/tn-investigation";
 
 import { productionRepo as repo } from "@/repo/production";
-import { signIn, signOut } from "@/repo/supabase";
+import { supabase } from "@/repo/supabase";
+
+import { clientAs, putSession } from "./session";
 
 // L14 T5b: review of a saved report version in production, against the bankintelli-test project.
 // Org A (Alpha) holds the credit analyst, who drafts and submits, and the reviewer; org B (Bravo)'s
 // investigator stands for another org. Each test drafts a report of its own, since nothing deletes one.
-const env = loadEnv("test", process.cwd(), "");
 const run = Date.now().toString(36).toUpperCase();
 type Who = "ANALYST" | "REVIEWER" | "INVESTIGATOR" | "VALIDATOR";
-const as = (who: Who) => signIn(env[`TEST_${who}_EMAIL`] ?? "", env[`TEST_${who}_PASSWORD`] ?? "");
-const raw = async (who: Who) => {
-  const db = createClient(
-    env["VITE_SUPABASE_URL"] ?? "",
-    env["VITE_SUPABASE_PUBLISHABLE_KEY"] ?? "",
-    {
-      auth: { persistSession: false },
-    },
-  );
-  const { error } = await db.auth.signInWithPassword({
-    email: env[`TEST_${who}_EMAIL`] ?? "",
-    password: env[`TEST_${who}_PASSWORD`] ?? "",
-  });
-  if (error) throw error;
-  return db;
-};
+const as = (who: Who) => putSession(supabase(), who);
+const raw = (who: Who) => clientAs(who);
 
 // As org A's analyst: a new report drafted from org A's seeded one, and its first saved version.
 async function draft(suffix: string) {
@@ -60,8 +45,6 @@ const reviewOf = async (id: string) =>
   (await repo.reports.read()).reviews.find((r) => r.report === id);
 
 describe("report review in production (L14 T5b)", { timeout: 60_000 }, () => {
-  afterEach(() => signOut());
-
   it("goes to a reviewer of the org, never the submitter, who approves it once and makes the report Approved; another org sees and does nothing", async () => {
     const { id, version } = await draft("A");
     expect((await repo.reports.read()).reviewers).toEqual(["Test Reviewer"]);
@@ -74,8 +57,6 @@ describe("report review in production (L14 T5b)", { timeout: 60_000 }, () => {
     await expect(repo.reports.decide(id, version, "Approved", "")).rejects.toThrow(
       /submitter cannot approve/,
     );
-    await signOut();
-
     await as("INVESTIGATOR");
     await expect(repo.reports.comment(id, version, "From Bravo")).rejects.toThrow();
     await expect(repo.reports.decide(id, version, "Approved", "From Bravo")).rejects.toThrow();
@@ -86,8 +67,6 @@ describe("report review in production (L14 T5b)", { timeout: 60_000 }, () => {
       .insert({ report: id, version, reviewer: (bravoReviewers as { id: string }[])[0]!.id });
     expect(forged.error).not.toBeNull();
     expect(await reviewOf(id)).toBeUndefined();
-    await signOut();
-
     await as("REVIEWER");
     await repo.reports.decide(id, version, "Approved", "Checked against the filing.");
     await expect(repo.reports.decide(id, version, "Approved", "Again")).rejects.toThrow(
@@ -114,7 +93,6 @@ describe("report review in production (L14 T5b)", { timeout: 60_000 }, () => {
   it("refuses approving after a rejection, and keeps every step from being changed or deleted", async () => {
     const { id, version } = await draft("R");
     await repo.reports.submit(id, version, "Test Reviewer");
-    await signOut();
     await as("REVIEWER");
     await expect(repo.reports.decide(id, version, "Rejected", " ")).rejects.toThrow(
       /needs a comment/,
@@ -151,8 +129,6 @@ const recorded = vi.fn<typeof fetch>(async (u) => {
 });
 
 describe("the council's findings on the review (L14 T6)", { timeout: 90_000 }, () => {
-  afterEach(() => signOut());
-
   it("C3, C13: takes a version's sign-off only from its approval and its states only from the policy; the list then reads it as the page does", async () => {
     const banks = await readSector({ fetch: recorded, sleep: async () => {} });
     await as("INVESTIGATOR");
@@ -189,7 +165,6 @@ describe("the council's findings on the review (L14 T6)", { timeout: 90_000 }, (
     const { reviewers } = await repo.reports.read();
     expect(reviewers).toContain("Test Validator");
     await repo.reports.submit(id, v1.version, "Test Validator");
-    await signOut();
     await as("VALIDATOR");
     await repo.reports.decide(id, v1.version, "Approved", "Checked against the filing.");
     const { versions, reviews } = await repo.reports.read();

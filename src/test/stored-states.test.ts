@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { loadEnv } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { putSession } from "./session";
+
 import { summarizeStates, withPolicyStates } from "@/lib/evidence-policy";
 
 // L4 T6f: no investigation, finding or report stored on the bankintelli-test project keeps a
@@ -19,13 +21,7 @@ const orgs = (["ANALYST", "INVESTIGATOR"] as const).map((who) => ({
 }));
 
 beforeAll(async () => {
-  for (const { who, db } of orgs) {
-    const { error } = await db.auth.signInWithPassword({
-      email: env[`TEST_${who}_EMAIL`] ?? "",
-      password: env[`TEST_${who}_PASSWORD`] ?? "",
-    });
-    if (error) throw error;
-  }
+  for (const { who, db } of orgs) await putSession(db, who);
 });
 
 describe("stored evidence states on the test project (L4 T6f)", () => {
