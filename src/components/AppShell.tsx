@@ -125,7 +125,7 @@ function NavList({
           aria-hidden
           data-nav-indicator
           className={cn(
-            "pointer-events-none absolute inset-x-3 top-0 rounded-lg bg-sidebar-primary shadow-sm",
+            "pointer-events-none absolute inset-x-3 top-0 rounded-lg bg-sidebar-primary shadow-sm dark:ring-1 dark:ring-inset dark:ring-sidebar-primary-foreground/25",
             placed &&
               "transition-[transform,height] duration-(--duration-base) ease-(--ease-standard)",
           )}
@@ -275,13 +275,62 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       >
         <Brand collapsed={collapsed} />
+        <div className="border-b border-sidebar-border px-3 pb-3">
+          <button
+            className={cn(
+              "flex h-9 w-full items-center gap-2 rounded-lg border border-sidebar-border px-3 text-ui text-ink-muted hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              collapsed && "justify-center px-0",
+            )}
+            aria-label="Search (Ctrl+K)"
+            onClick={() => setPalette(true)}
+          >
+            <Search className="h-4 w-4 shrink-0" />
+            {!collapsed && (
+              <>
+                Search…
+                <kbd className="ml-auto rounded border border-sidebar-border px-1 font-mono text-micro">
+                  Ctrl K
+                </kbd>
+              </>
+            )}
+          </button>
+        </div>
         <NavList path={path} collapsed={collapsed} />
-        <div className="border-t border-sidebar-border p-3">
+        <div className="space-y-2 border-t border-sidebar-border p-3">
           {!collapsed && repo.environment === "demo" && (
-            <p className="mb-2 rounded-lg bg-sidebar-accent/60 px-3 py-2 text-caption leading-snug text-ink-muted">
-              Proof of concept. All data is synthetic and belongs to the fictional Northstar Bank.
-            </p>
+            <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-3">
+              <p className="flex items-center gap-2 text-ui font-medium text-sidebar-accent-foreground">
+                <FlaskConical className="h-4 w-4 text-sidebar-primary-foreground" /> Demo workspace
+              </p>
+              <p className="mt-1 text-caption leading-snug text-ink-muted">
+                Proof of concept. All data is synthetic and belongs to the fictional Northstar Bank.
+              </p>
+            </div>
           )}
+          <div
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg border border-sidebar-border p-2",
+              collapsed && "justify-center border-transparent",
+            )}
+          >
+            <div
+              aria-hidden
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sidebar-primary text-caption font-semibold text-sidebar-primary-foreground"
+            >
+              {user.name
+                .split(" ")
+                .map((x) => x[0])
+                .join("")}
+            </div>
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-ui font-medium text-sidebar-accent-foreground">
+                  {user.name}
+                </div>
+                <div className="truncate text-caption text-ink-muted">{user.role}</div>
+              </div>
+            )}
+          </div>
           <button
             onClick={() => setCollapsed(!collapsed)}
             className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-sidebar-accent"
@@ -332,7 +381,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
               )}
               <button
-                className="flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-muted-foreground hover:bg-muted"
+                className="flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-muted-foreground hover:bg-muted md:hidden"
                 aria-label="Search (Ctrl+K)"
                 onClick={() => setPalette(true)}
               >
@@ -362,21 +411,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Bot className="h-4 w-4 text-primary" />{" "}
                 <span className="hidden sm:inline">Copilot</span>
               </Button>
-              <div className="hidden items-center gap-2.5 border-l pl-3 lg:flex">
-                <div
-                  aria-hidden
-                  className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-                >
-                  {user.name
-                    .split(" ")
-                    .map((x) => x[0])
-                    .join("")}
-                </div>
-                <div className="leading-tight">
-                  <div className="text-ui font-medium">{user.name}</div>
-                  <div className="text-muted-foreground">{user.role}</div>
-                </div>
-              </div>
             </div>
           </header>
         </div>
