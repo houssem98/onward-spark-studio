@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 // OKLCH -> OKLab -> linear sRGB (clipped to gamut) -> relative luminance.
 const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8").replace(/\r\n/g, "\n");
 const rootBlock = css.match(/\n:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
+// The dark theme overrides some tokens; the rest cascade from :root.
+const darkBlock = css.match(/\n {2}\.dark \{([\s\S]*?)\n {2}\}/)?.[1] ?? "";
+let block = rootBlock;
 
 function oklch(name: string): [number, number, number] {
-  const m = rootBlock.match(
-    new RegExp(`\\n\\s*--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\);`),
-  );
+  const re = new RegExp(`\\n\\s*--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\);`);
+  const m = block.match(re) ?? rootBlock.match(re);
   if (!m) throw new Error(`--${name} is not a plain oklch() token`);
   return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
@@ -67,7 +69,12 @@ describe("contrast", () => {
     expect((luminance([1, 0, 0]) + 0.05) / (luminance([0, 0, 0]) + 0.05)).toBeCloseTo(21, 1);
   });
 
-  it("meets WCAG 2.2 AA for every text and focus pair", () => {
+  it.each([
+    ["light", rootBlock],
+    ["dark", darkBlock],
+  ])("meets WCAG 2.2 AA for every text and focus pair (%s)", (_, b) => {
+    expect(b).toContain("--background:");
+    block = b;
     const failing = PAIRS.filter(([fg, bg, min]) => ratio(fg, bg) < min).map(
       ([fg, bg, min]) => `${fg} on ${bg}: ${ratio(fg, bg).toFixed(2)} < ${min}`,
     );

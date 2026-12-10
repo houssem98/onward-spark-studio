@@ -32,6 +32,7 @@ import { copilotBus } from "@/lib/copilot-bus";
 import type { Chosen } from "@/lib/scope";
 import { useStep } from "@/hooks/use-step";
 import { CommandPalette } from "@/components/CommandPalette";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ModelSpend } from "@/components/ModelSpend";
 import { ModelDraft } from "@/components/ModelDraft";
 import { askModel, type ModelReply } from "@/lib/ask-client";
@@ -338,6 +339,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Search className="h-4 w-4" />
                 <kbd className="hidden font-mono text-micro sm:inline">Ctrl K</kbd>
               </button>
+              <ThemeToggle />
               <button
                 className="relative rounded-lg p-2 hover:bg-muted"
                 aria-label={`${openCount} critical notifications`}

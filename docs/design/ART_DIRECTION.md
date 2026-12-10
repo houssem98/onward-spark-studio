@@ -58,6 +58,8 @@ Lenses: the frontend-design skill (commit to one intentional direction; distinct
 
 **A, Institutional Intelligence**, with three things borrowed from C: a 6 px radius instead of 10, firm table rules, and C's minimal motion for table and form feedback (A's calmer timings stay for page and chart entrances). Reasons, each tied to the roadmap's desired feel: "premium and composed, not flashy" (warm paper and a navy primary, no vivid accent); "quiet surfaces, restrained color and excellent tables" (hairlines, no float shadows, tabular figures in a UI face); "deep navy/ink for navigation" (kept, unlike B); "one restrained blue/teal accent" (teal, used only for active state and focus).
 
+Dark theme, 2026-12-10: the human asked for a button to choose a white or black layout. Light stays the default and the printed form; dark is direction A at night, a `.dark` block of the same tokens on screen only, with the one teal accent, no glows, and the contrast test run on both themes (`src/test/contrast.test.ts#meets WCAG 2.2 AA for every text and focus pair (%s)`).
+
 Questions for the human in L9 T4:
 
 1. Direction: A (recommended), B or C, or A with changes.
