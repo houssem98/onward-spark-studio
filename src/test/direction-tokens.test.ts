@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 // L9 T4: the human chose direction A (Institutional Intelligence) with C's radius, table
 // rules and control motion, and Spectral + Public Sans. docs/design/ART_DIRECTION.md.
+// 2026-12-10: the human moved the one accent from teal to a bronze gold that passes on paper.
 const root = process.cwd();
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
 const css = read("src/styles.css");
@@ -16,14 +17,14 @@ const CHOSEN: Record<string, string> = {
   foreground: "oklch(0.24 0.035 262)",
   card: "oklch(0.992 0.003 80)",
   primary: "oklch(0.36 0.09 262)",
-  accent: "oklch(0.95 0.02 195)",
-  "accent-foreground": "oklch(0.32 0.06 195)",
+  accent: "oklch(0.95 0.03 85)",
+  "accent-foreground": "oklch(0.45 0.09 78)",
   "muted-foreground": "oklch(0.5 0.03 262)",
   border: "oklch(0.9 0.008 80)",
-  ring: "oklch(0.55 0.1 195)",
+  ring: "oklch(0.58 0.12 78)",
   success: "oklch(0.5 0.1 155)",
   sidebar: "oklch(0.21 0.04 262)",
-  "sidebar-primary": "oklch(0.42 0.08 195)",
+  "sidebar-primary": "oklch(0.3 0.06 85)",
   "chart-1": "oklch(0.36 0.09 262)",
   "chart-2": "oklch(0.58 0.09 195)",
   "shadow-card": "0 1px 0 oklch(0.24 0.035 262 / 4%)",

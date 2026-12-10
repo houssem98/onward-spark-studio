@@ -78,12 +78,12 @@
   --secondary-foreground: oklch(0.24 0.035 262);
   --muted: oklch(0.95 0.006 80);
   --muted-foreground: oklch(0.5 0.03 262);
-  --accent: oklch(0.95 0.02 195);
-  --accent-foreground: oklch(0.32 0.06 195);
+  --accent: oklch(0.95 0.03 85);
+  --accent-foreground: oklch(0.45 0.09 78);
   --destructive: oklch(0.505 0.19 27.5);
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.5 0.1 155);
-  --warning: oklch(0.53 0.13 55);
+  --warning: oklch(0.53 0.15 45);
   --critical: oklch(0.505 0.19 27.5);
   --cyan: oklch(0.73 0.11 220);
   --ink: oklch(0.21 0.04 262);
@@ -94,16 +94,16 @@
   --shadow-card: 0 1px 0 oklch(0.24 0.035 262 / 4%);
   --shadow-lift: 0 1px 2px oklch(0.24 0.035 262 / 6%), 0 8px 20px -12px oklch(0.24 0.035 262 / 14%);
   --input: oklch(0.87 0.01 80);
-  --ring: oklch(0.55 0.1 195);
+  --ring: oklch(0.58 0.12 78);
   --chart-1: oklch(0.36 0.09 262);
   --chart-2: oklch(0.58 0.09 195);
   --chart-3: oklch(0.64 0.03 80);
-  --chart-4: oklch(0.66 0.11 70);
+  --chart-4: oklch(0.62 0.125 82);
   --chart-5: oklch(0.5 0.05 262);
   --sidebar: oklch(0.21 0.04 262);
   --sidebar-foreground: oklch(0.85 0.015 258);
-  --sidebar-primary: oklch(0.42 0.08 195);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-primary: oklch(0.3 0.06 85);
+  --sidebar-primary-foreground: oklch(0.9 0.11 88);
   --sidebar-accent: oklch(0.28 0.045 262);
   --sidebar-accent-foreground: oklch(0.98 0 0);
   --sidebar-border: oklch(0.29 0.035 262);
@@ -117,6 +117,8 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --duration-orbit: 9s;
+  --ease-orbit: linear;
 }
 
 /* Dark: the same bulletin read at night, navy and gold like a banknote. Ink navy ground (never
@@ -157,8 +159,6 @@
     --chart-4: oklch(0.74 0.08 262);
     --chart-5: oklch(0.6 0.05 262);
     --sidebar: oklch(0.12 0.018 262);
-    --sidebar-primary: oklch(0.3 0.06 85);
-    --sidebar-primary-foreground: oklch(0.9 0.11 88);
     --sidebar-accent: oklch(0.22 0.03 262);
     --sidebar-border: oklch(0.24 0.025 262);
   }
@@ -318,4 +318,265 @@
 @keyframes page-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Gold shine on the navigation rail: a lit gold edge, and the active item glows gold. Before the
+   highlight is measured (server render) the active link carries the shine itself. */
+aside:has(> nav[aria-label="Main"])::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(transparent, oklch(0.82 0.12 85 / 80%) 20%, oklch(0.95 0.09 95) 50%, oklch(0.82 0.12 85 / 80%) 80%, transparent);
+  box-shadow: 0 0 10px 1px oklch(0.85 0.13 88 / 70%), 0 0 36px 4px oklch(0.82 0.12 85 / 35%);
+}
+
+nav[aria-label="Main"] [data-nav-indicator],
+nav[aria-label="Main"]:not(:has([data-nav-indicator])) a[aria-current="page"] {
+  background:
+    radial-gradient(120% 140% at 0% 50%, oklch(0.85 0.13 88 / 30%), transparent 70%),
+    linear-gradient(90deg, oklch(0.82 0.12 85 / 22%), oklch(0.82 0.12 85 / 6%));
+  box-shadow:
+    inset 3px 0 0 oklch(0.92 0.11 92),
+    inset 0 0 0 1px oklch(0.85 0.12 88 / 55%),
+    inset 0 0 18px oklch(0.82 0.12 85 / 25%),
+    0 0 14px oklch(0.82 0.12 85 / 55%),
+    0 0 40px 2px oklch(0.82 0.12 85 / 30%);
+}
+
+nav[aria-label="Main"] a[aria-current="page"] {
+  color: oklch(0.95 0.08 95);
+  text-shadow: 0 0 8px oklch(0.85 0.13 88 / 85%), 0 0 22px oklch(0.82 0.12 85 / 55%);
+}
+
+nav[aria-label="Main"] a[aria-current="page"] svg {
+  filter: drop-shadow(0 0 3px oklch(0.88 0.13 90)) drop-shadow(0 0 10px oklch(0.82 0.12 85 / 80%));
+}
+
+nav[aria-label="Main"] a:not([aria-current]):hover svg {
+  color: oklch(0.82 0.12 85);
+}
+
+/* Dark cards in four materials, so a page never repeats one card: panels are black glass with a
+   silver rim and glints; figures sit in gold-rimmed glass over a warm floor glow; registers and
+   charts are lit from behind one corner; the attention queue carries one light that circles its rim.
+   Screen only: paper prints light. */
+@property --orbit-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes orbit {
+  to { --orbit-angle: 1turn; }
+}
+
+@media screen {
+  .dark section.card-surface {
+    position: relative;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(140deg, oklch(0.26 0.012 262), oklch(0.16 0.012 262) 40%, oklch(0.12 0.01 262)) padding-box,
+      linear-gradient(140deg, oklch(0.92 0 0 / 80%), oklch(0.55 0.005 262 / 35%) 25%, oklch(0.32 0.01 262 / 40%) 55%, oklch(0.75 0 0 / 55%) 85%, oklch(0.95 0 0 / 85%)) border-box;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 7%), 0 24px 48px -28px oklch(0 0 0 / 90%);
+  }
+  .dark section.card-surface::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(36px 2px at 86% 0, oklch(1 0 0), transparent),
+      radial-gradient(4px 4px at 86% 0, oklch(1 0 0), transparent),
+      radial-gradient(2px 34px at 100% 24%, oklch(1 0 0 / 85%), transparent),
+      radial-gradient(30px 2px at 14% 100%, oklch(1 0 0 / 90%), transparent),
+      radial-gradient(4px 4px at 14% 100%, oklch(1 0 0), transparent),
+      radial-gradient(2px 40px at 0 76%, oklch(1 0 0 / 70%), transparent);
+  }
+
+  .dark [data-kpi-band],
+  .dark div.card-surface.card-lift {
+    position: relative;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(115deg, transparent 18%, oklch(1 0 0 / 4%) 26%, transparent 34%, transparent 52%, oklch(1 0 0 / 3%) 58%, transparent 64%) padding-box,
+      linear-gradient(160deg, oklch(0.18 0.012 262), oklch(0.11 0.01 262)) padding-box,
+      linear-gradient(135deg, oklch(0.92 0.12 88), oklch(0.75 0.1 80 / 70%) 16%, oklch(0.42 0.01 262 / 45%) 45%, oklch(0.7 0 0 / 50%) 80%, oklch(0.93 0 0 / 80%)) border-box;
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 6%),
+      -8px -8px 28px -14px oklch(0.82 0.12 85 / 55%),
+      0 34px 50px -30px oklch(0.82 0.12 85 / 50%);
+  }
+  .dark [data-kpi-band]::after,
+  .dark div.card-surface.card-lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(90px 3px at 5% 0, oklch(0.97 0.08 95), transparent),
+      radial-gradient(3px 70px at 0 8%, oklch(0.97 0.08 95), transparent),
+      radial-gradient(40px 2px at 92% 100%, oklch(1 0 0 / 80%), transparent);
+  }
+  .dark [data-kpi-band] > div > * {
+    background: transparent;
+  }
+
+  .dark div.card-surface.overflow-hidden,
+  .dark figure.bg-card {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(180deg, oklch(0.17 0.025 265), oklch(0.12 0.02 265)) padding-box,
+      linear-gradient(135deg, oklch(0.88 0.12 88 / 85%), oklch(0.32 0.02 262 / 70%) 28%) border-box;
+    box-shadow: -16px -16px 56px -18px oklch(0.82 0.12 85 / 55%);
+  }
+
+  .dark section.card-surface.card-orbit {
+    background:
+      linear-gradient(160deg, oklch(0.17 0.014 262), oklch(0.12 0.01 262)) padding-box,
+      conic-gradient(from var(--orbit-angle), oklch(0.35 0.01 262 / 55%) 0turn, oklch(0.35 0.01 262 / 55%) 0.7turn, oklch(0.82 0.12 85) 0.84turn, oklch(0.98 0.05 95) 0.89turn, oklch(0.35 0.01 262 / 55%) 0.97turn) border-box;
+    box-shadow: 0 0 70px -24px oklch(0.82 0.12 85 / 45%), 0 24px 48px -28px oklch(0 0 0 / 90%);
+    animation: orbit var(--duration-orbit) var(--ease-orbit) infinite;
+  }
+  .dark section.card-surface.card-orbit::after {
+    content: none;
+  }
+}
+
+/* The overview's corner glance: a data-quality gauge and a growth chip in small tiles; at night
+   the arc, its end dot and the chip glow gold. */
+.glance-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.375rem;
+  min-width: 10rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.glance-ticks {
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 0.4 3.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.glance-track,
+.glance-arc {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.glance-track {
+  stroke: var(--border);
+}
+.glance-arc {
+  stroke: var(--primary);
+}
+.glance-dot {
+  fill: var(--primary);
+}
+.glance-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.75rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+}
+
+@media screen {
+  .dark .glance-tile {
+    border-color: oklch(0.82 0.12 85 / 30%);
+    background:
+      radial-gradient(120% 90% at 50% 0%, oklch(0.82 0.12 85 / 16%), transparent 65%),
+      linear-gradient(160deg, oklch(0.18 0.012 262), oklch(0.11 0.01 262));
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%), 0 0 32px -12px oklch(0.82 0.12 85 / 55%);
+  }
+  .dark .glance-arc {
+    filter: drop-shadow(0 0 3px oklch(0.88 0.13 90)) drop-shadow(0 0 10px oklch(0.82 0.12 85 / 75%));
+  }
+  .dark .glance-dot {
+    fill: oklch(0.98 0.05 95);
+    filter: drop-shadow(0 0 5px oklch(0.92 0.11 92));
+  }
+  .dark .glance-chip {
+    border-color: oklch(0.86 0.12 88 / 75%);
+    background: oklch(0.82 0.12 85 / 8%);
+    box-shadow: inset 0 0 14px oklch(0.82 0.12 85 / 18%), 0 0 20px -4px oklch(0.82 0.12 85 / 65%);
+    text-shadow: 0 0 10px oklch(0.86 0.13 88 / 65%);
+  }
+}
+
+/* Every page ends on a thin night strip: the dark underside of a slab, four small lamps under it
+   and their white glow reflected on a grey floor (#horizon-ripple, an SVG filter in AppShell, gives
+   the reflections a faint brushed grain). Slab and reflections share one box and one tile width so
+   --lamp-x places a lamp and its reflection on the same line. Decoration only; screen only. */
+.horizon {
+  --lamp-x: 18%, 38%, 49%, 66%;
+  position: relative;
+  height: 4.5rem;
+  margin-top: 2rem;
+  overflow: hidden;
+  background: linear-gradient(to bottom, oklch(0.2 0.006 250), oklch(0.25 0.006 250) 45%, oklch(0.17 0.006 250));
+}
+.horizon::before,
+.horizon::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  background-position-x: var(--lamp-x);
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+}
+.horizon::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  background-position-x: var(--lamp-x);
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+}
+.horizon::before {
+  top: 0;
+  height: 0.9rem;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background-color: oklch(0.08 0.005 250);
+  background-image:
+    radial-gradient(12px 6px at 50% 100%, oklch(1 0 0), oklch(0.95 0.04 200 / 70%) 55%, transparent),
+    radial-gradient(12px 6px at 50% 100%, oklch(1 0 0), oklch(0.95 0.04 200 / 70%) 55%, transparent),
+    radial-gradient(12px 6px at 50% 100%, oklch(1 0 0), oklch(0.95 0.04 200 / 70%) 55%, transparent),
+    radial-gradient(12px 6px at 50% 100%, oklch(1 0 0), oklch(0.95 0.04 200 / 70%) 55%, transparent),
+    radial-gradient(70px 100% at 50% 100%, oklch(0.97 0.02 200 / 45%), transparent),
+    radial-gradient(70px 100% at 50% 100%, oklch(0.97 0.02 200 / 45%), transparent),
+    radial-gradient(70px 100% at 50% 100%, oklch(0.97 0.02 200 / 45%), transparent),
+    radial-gradient(70px 100% at 50% 100%, oklch(0.97 0.02 200 / 45%), transparent);
+  background-position-y: 100%;
+  box-shadow: 0 2px 10px oklch(0 0 0 / 60%);
+}
+.horizon::after {
+  top: 0.5rem;
+  bottom: 0;
+  mix-blend-mode: plus-lighter;
+  background-image:
+    radial-gradient(60px 1.4rem at 50% 0.4rem, oklch(1 0 0 / 70%), oklch(0.95 0.04 200 / 20%) 60%, transparent),
+    radial-gradient(60px 1.4rem at 50% 0.4rem, oklch(1 0 0 / 70%), oklch(0.95 0.04 200 / 20%) 60%, transparent),
+    radial-gradient(60px 1.4rem at 50% 0.4rem, oklch(1 0 0 / 70%), oklch(0.95 0.04 200 / 20%) 60%, transparent),
+    radial-gradient(60px 1.4rem at 50% 0.4rem, oklch(1 0 0 / 70%), oklch(0.95 0.04 200 / 20%) 60%, transparent),
+    radial-gradient(14px 100% at 50% 0.4rem, oklch(1 0 0), oklch(0.98 0.03 200 / 60%) 45%, transparent),
+    radial-gradient(14px 100% at 50% 0.4rem, oklch(1 0 0), oklch(0.98 0.03 200 / 60%) 45%, transparent),
+    radial-gradient(14px 100% at 50% 0.4rem, oklch(1 0 0), oklch(0.98 0.03 200 / 60%) 45%, transparent),
+    radial-gradient(14px 100% at 50% 0.4rem, oklch(1 0 0), oklch(0.98 0.03 200 / 60%) 45%, transparent),
+    radial-gradient(90px 100% at 50% 0.4rem, oklch(0.95 0.04 200 / 30%), transparent),
+    radial-gradient(90px 100% at 50% 0.4rem, oklch(0.95 0.04 200 / 30%), transparent),
+    radial-gradient(90px 100% at 50% 0.4rem, oklch(0.95 0.04 200 / 30%), transparent),
+    radial-gradient(90px 100% at 50% 0.4rem, oklch(0.95 0.04 200 / 30%), transparent);
+  filter: url(#horizon-ripple) blur(1.5px);
 }

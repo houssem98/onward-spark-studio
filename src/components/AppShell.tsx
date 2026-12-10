@@ -125,7 +125,7 @@ function NavList({
           aria-hidden
           data-nav-indicator
           className={cn(
-            "pointer-events-none absolute inset-x-3 top-0 rounded-lg bg-sidebar-primary shadow-sm dark:ring-1 dark:ring-inset dark:ring-sidebar-primary-foreground/25",
+            "pointer-events-none absolute inset-x-3 top-0 rounded-lg bg-sidebar-primary shadow-sm ring-1 ring-inset ring-sidebar-primary-foreground/25",
             placed &&
               "transition-[transform,height] duration-(--duration-base) ease-(--ease-standard)",
           )}
@@ -422,6 +422,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
+        <div aria-hidden className="horizon no-print">
+          <svg className="absolute size-0">
+            <filter id="horizon-ripple" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.2 0.02" numOctaves={2} seed={4} />
+              <feDisplacementMap in="SourceGraphic" scale={5} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
+        </div>
       </div>
 
       <CommandPalette

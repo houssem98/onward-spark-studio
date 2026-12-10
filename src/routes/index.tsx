@@ -16,6 +16,8 @@ import {
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronsDown,
+  ChevronsUp,
   Database,
   Landmark,
   Search,
@@ -82,6 +84,43 @@ export const Route = createFileRoute("/")({
 });
 
 const SEVERITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 } as const;
+
+/** Two lit tiles in the header's corner: the data-quality gauge and the year's income growth. */
+function Glance({ dq, growth: g }: { dq: number | null; growth: number | null }) {
+  // The arc runs from 180° to 0° over the score's share of 100; the dot marks where it ends.
+  const t = Math.min(Math.max((dq ?? 0) / 100, 0), 1);
+  const a = Math.PI * (1 - t);
+  const Arrow = g === null ? null : g < 0 ? ChevronsDown : ChevronsUp;
+  return (
+    <div role="group" aria-label="At a glance" className="hidden gap-3 lg:flex">
+      <div className="glance-tile">
+        <svg viewBox="0 0 120 66" className="h-12 w-24" aria-hidden>
+          <path d="M4 62 A56 56 0 0 1 116 62" pathLength={100} className="glance-ticks" />
+          <path d="M12 62 A48 48 0 0 1 108 62" pathLength={100} className="glance-track" />
+          <path
+            d="M12 62 A48 48 0 0 1 108 62"
+            pathLength={100}
+            strokeDasharray={`${t * 100} 100`}
+            className="glance-arc"
+          />
+          <circle cx={60 + 48 * Math.cos(a)} cy={62 - 48 * Math.sin(a)} r={3.5} className="glance-dot" />
+        </svg>
+        <p className="num -mt-5 text-lg font-semibold">{fmtFixed(dq)}</p>
+        <p className="text-caption text-muted-foreground">Data quality · score /100</p>
+      </div>
+      <div className="glance-tile">
+        <span className="rounded-full border px-2 py-0.5 text-micro text-muted-foreground">
+          {g === null ? "Growth unavailable" : g < 0 ? "Growth decreased" : "Growth increased"}
+        </span>
+        <span className="glance-chip num text-2xl font-semibold">
+          {Arrow && <Arrow className="h-5 w-5" aria-hidden />}
+          {fmtPct(g === null ? null : Math.abs(g))}
+        </span>
+        <p className="text-caption text-muted-foreground">Operating income · vs FY2024</p>
+      </div>
+    </div>
+  );
+}
 
 function Overview() {
   const navigate = useNavigate();
@@ -229,28 +268,32 @@ function Overview() {
         meta="Northstar Bank (fictional) · FY2025 · USD millions · IFRS basis (synthetic)"
         description={`Welcome back, ${user.name.split(" ")[0]}. What needs attention first, then how the bank is performing.`}
         actions={
-          <>
-            <Button
-              variant="outline"
-              className="bg-card"
-              onClick={() =>
-                copilotBus.ask(
-                  "Why did our credit division revenue grow more slowly than our competitors this year?",
-                )
-              }
-            >
-              <Search className="h-4 w-4" /> Ask about credit vs peers
-            </Button>
-            <Button
-              onClick={() => navigate({ to: "/investigations/$id", params: { id: gapInv.id } })}
-            >
-              Open investigation <ArrowRight className="h-4 w-4" />
-            </Button>
-          </>
+          <div className="flex flex-col items-end gap-3">
+            <Glance dq={dqAvg} growth={growth(rev, prior)} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                className="bg-card"
+                onClick={() =>
+                  copilotBus.ask(
+                    "Why did our credit division revenue grow more slowly than our competitors this year?",
+                  )
+                }
+              >
+                <Search className="h-4 w-4" /> Ask about credit vs peers
+              </Button>
+              <Button
+                onClick={() => navigate({ to: "/investigations/$id", params: { id: gapInv.id } })}
+              >
+                Open investigation <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         }
       />
 
       <Panel
+        className="card-orbit"
         title="Needs attention"
         subtitle={`Top ${intel.length} of ${candidates.length} open · from records in this workspace · not live AI output`}
         bodyClass="p-0"
