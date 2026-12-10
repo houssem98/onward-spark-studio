@@ -38,6 +38,7 @@ import {
 } from "@/components/kit";
 import { ChartFrame } from "@/components/charts";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { revenueGapInvestigation, useStore } from "@/store/app-store";
 import { copilotBus } from "@/lib/copilot-bus";
 import { BankOverview } from "@/components/BankOverview";
@@ -187,14 +188,14 @@ function Overview() {
   ].sort(
     (a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || b.date.localeCompare(a.date),
   );
-  const intel = candidates.slice(0, 6);
+  // One lead item and a 2×2 beside it: the queue keeps its two-row footprint and says what is first.
+  const intel = candidates.slice(0, 5);
 
   const modules = [
     {
       to: "/credit" as const,
       icon: Landmark,
       title: "Credit Intelligence",
-      desc: "Portfolio monitoring, NPL and delinquency, exposure and concentration risk.",
       metric: fmtM(bal, 0),
       metricLabel: "Outstanding balance",
     },
@@ -202,7 +203,6 @@ function Overview() {
       to: "/performance" as const,
       icon: TrendingUp,
       title: "Performance & Peer Benchmarking",
-      desc: "Bank performance, peer comparisons, financial ratios and revenue analysis.",
       metric: `${peers.filter((p) => p.source !== "NOT_AVAILABLE").length} peers`,
       metricLabel: "With permitted data",
     },
@@ -210,7 +210,6 @@ function Overview() {
       to: "/crime" as const,
       icon: ShieldAlert,
       title: "Fraud, AML & Financial Crime",
-      desc: "Alert monitoring, investigation workflows, risk indicators and cases.",
       metric: `${openAlerts.length} alerts`,
       metricLabel: "Open",
     },
@@ -218,7 +217,6 @@ function Overview() {
       to: "/data" as const,
       icon: Database,
       title: "Data & AI Governance",
-      desc: "Data quality, lineage, model inventory and model monitoring.",
       metric: `${Object.values(cert).filter((c) => c === "Certified").length} of ${datasets.length}`,
       metricLabel: "Datasets certified",
     },
@@ -257,25 +255,53 @@ function Overview() {
         subtitle={`Top ${intel.length} of ${candidates.length} open · from records in this workspace · not live AI output`}
         bodyClass="p-0"
       >
-        <ul className="grid md:grid-cols-2 xl:grid-cols-3">
-          {intel.map((i) => (
+        <ol className="grid md:grid-cols-2 xl:grid-cols-3">
+          {intel.map((i, n) => (
             <li
               key={i.key}
               data-severity={i.severity}
-              className="relative border-b px-5 py-3.5 transition-colors hover:bg-accent/40"
+              className={cn(
+                "relative flex gap-4 border-b px-5 py-3.5 transition-colors hover:bg-accent/40",
+                n === 0 && "bg-muted/50 py-5 md:col-span-2 xl:col-span-1 xl:row-span-2 xl:border-r",
+              )}
             >
               {i.link}
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-sm font-medium leading-snug">{i.title}</span>
-                <span className="relative">{i.badge}</span>
+              <span
+                aria-hidden
+                className={cn(
+                  "num w-6 shrink-0 pt-px text-sm text-muted-foreground",
+                  n === 0 && "text-base font-semibold text-foreground",
+                )}
+              >
+                {String(n + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className={cn(
+                      "leading-snug",
+                      n === 0 ? "text-base font-semibold" : "text-sm font-medium",
+                    )}
+                  >
+                    {i.title}
+                  </span>
+                  <span className="relative">{i.badge}</span>
+                </div>
+                <p
+                  className={cn(
+                    "mt-1 max-w-[65ch] text-xs text-muted-foreground",
+                    n === 0 ? "mt-2 text-sm" : "line-clamp-2",
+                  )}
+                >
+                  {i.text}
+                </p>
+                <p className="mt-1.5 text-caption text-muted-foreground">
+                  <span className="num">{i.date}</span> · {i.module}
+                </p>
               </div>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{i.text}</p>
-              <p className="mt-1.5 text-caption text-muted-foreground">
-                <span className="num">{i.date}</span> · {i.module}
-              </p>
             </li>
           ))}
-        </ul>
+        </ol>
       </Panel>
 
       <KpiBand label="Decision KPIs" className="sm:grid-cols-2 xl:grid-cols-5">
@@ -421,103 +447,6 @@ function Overview() {
             </AreaChart>
           </ResponsiveContainer>
         </ChartFrame>
-        <Panel title="Risk & control overview" bodyClass="p-0">
-          <ul className="divide-y text-sm">
-            {issues
-              .filter((i) => i.status !== "Resolved")
-              .slice(0, 3)
-              .map((i) => (
-                <li key={i.id} className="flex items-start justify-between gap-2 px-5 py-3">
-                  <Link to="/data" className="hover:text-primary">
-                    {i.id} · {i.title}
-                  </Link>
-                  <StatusBadge value={i.severity} />
-                </li>
-              ))}
-            {drift
-              .filter((d) => d.status !== "Closed")
-              .map((d) => (
-                <li key={d.id} className="flex items-start justify-between gap-2 px-5 py-3">
-                  <Link to="/models/$id" params={{ id: d.model }} className="hover:text-primary">
-                    {d.model} · {d.title}
-                  </Link>
-                  <StatusBadge value={d.status} />
-                </li>
-              ))}
-          </ul>
-        </Panel>
-      </div>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold">Intelligence modules</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {modules.map((m) => (
-            <Link key={m.to} to={m.to} className="card-surface card-lift group flex flex-col p-5">
-              <div className="flex items-center justify-between">
-                <div className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <m.icon className="h-5 w-5" />
-                </div>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </div>
-              <h3 className="mt-4 font-semibold">{m.title}</h3>
-              <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{m.desc}</p>
-              <div className="mt-4 border-t pt-3">
-                <div className="num text-lg font-semibold">{m.metric}</div>
-                <div className="text-caption text-muted-foreground">{m.metricLabel}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <div className="grid gap-5 xl:grid-cols-3">
-        <ChartFrame
-          title="Department performance vs target"
-          description="Revenue-generating departments; cost centres excluded"
-          unit="USD M"
-          period="FY2025"
-          source="Synthetic finance data and budget targets (demo data)"
-          rows={departments
-            .filter((d) => !d.costCenter)
-            .map((d) => ({
-              name: d.name,
-              revenue: d.revenue,
-              target: d.target,
-            }))}
-          columns={[
-            { key: "name", header: "Department" },
-            { key: "revenue", header: "Actual" },
-            { key: "target", header: "Target" },
-          ]}
-          className="xl:col-span-2"
-        >
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart
-              data={departments.filter((d) => !d.costCenter)}
-              margin={{ left: -8 }}
-              barGap={3}
-            >
-              <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="name"
-                {...axisProps}
-                interval={0}
-                tickFormatter={(v: string) => v.split(" ")[0] ?? v}
-              />
-              <YAxis {...axisProps} width={44} />
-              <Tooltip {...tooltipStyle} cursor={{ fill: "var(--muted)" }} />
-              <Legend wrapperStyle={{ fontSize: TYPE.caption }} iconType="circle" iconSize={8} />
-              <Bar dataKey="revenue" name="Actual" fill={CHART.c1} radius={[4, 4, 0, 0]} />
-              <Bar
-                dataKey="target"
-                name="Target"
-                fill={CHART.c2}
-                fillOpacity={0.55}
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartFrame>
         <Panel title="Latest executive report" bodyClass="space-y-3">
           {reports.map((r) => (
             <Link
@@ -585,6 +514,83 @@ function Overview() {
                 <div className="mt-0.5 text-xs text-muted-foreground">
                   {n.owner} · due <span className="num">{n.due}</span>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-3">
+        <ChartFrame
+          title="Department performance vs target"
+          description="Revenue-generating departments; cost centres excluded"
+          unit="USD M"
+          period="FY2025"
+          source="Synthetic finance data and budget targets (demo data)"
+          rows={departments
+            .filter((d) => !d.costCenter)
+            .map((d) => ({
+              name: d.name,
+              revenue: d.revenue,
+              target: d.target,
+            }))}
+          columns={[
+            { key: "name", header: "Department" },
+            { key: "revenue", header: "Actual" },
+            { key: "target", header: "Target" },
+          ]}
+          className="xl:col-span-2"
+        >
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart
+              data={departments.filter((d) => !d.costCenter)}
+              margin={{ left: -8 }}
+              barGap={3}
+            >
+              <CartesianGrid vertical={false} stroke={CHART.grid} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="name"
+                {...axisProps}
+                interval={0}
+                tickFormatter={(v: string) => v.split(" ")[0] ?? v}
+              />
+              <YAxis {...axisProps} width={44} />
+              <Tooltip {...tooltipStyle} cursor={{ fill: "var(--muted)" }} />
+              <Legend wrapperStyle={{ fontSize: TYPE.caption }} iconType="circle" iconSize={8} />
+              <Bar dataKey="revenue" name="Actual" fill={CHART.c1} radius={[4, 4, 0, 0]} />
+              <Bar
+                dataKey="target"
+                name="Target"
+                fill={CHART.c2}
+                fillOpacity={0.55}
+                radius={[4, 4, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartFrame>
+        <Panel title="Intelligence modules" bodyClass="p-0">
+          <ul className="divide-y">
+            {modules.map((m) => (
+              <li key={m.to}>
+                <Link
+                  to={m.to}
+                  className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-accent/40"
+                >
+                  <m.icon aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium group-hover:text-primary">
+                      {m.title}
+                    </span>
+                    <span className="block text-caption text-muted-foreground">
+                      {m.metricLabel}
+                    </span>
+                  </span>
+                  <span className="num text-sm font-semibold">{m.metric}</span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </Link>
               </li>
             ))}
           </ul>

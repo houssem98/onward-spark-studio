@@ -215,9 +215,10 @@ test.describe("the stagger", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   test("steps each section one --stagger apart and stops at the sixth", async ({ page }) => {
     test.setTimeout(120_000);
-    // Tall enough that every section of the overview starts on the first screen.
+    // Credit has seven sections, one past the cap; the overview has six since its 2026-12-09
+    // rework. Tall enough that every section starts on the first screen.
     await page.setViewportSize({ width: 1440, height: 4000 });
-    await page.goto("/");
+    await page.goto("/credit");
     await expect(page.locator("main h1")).toHaveCount(1);
     const { delays, step } = await page.evaluate(() => {
       const v = getComputedStyle(document.documentElement).getPropertyValue("--stagger").trim();

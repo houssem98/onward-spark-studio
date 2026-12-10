@@ -22,7 +22,7 @@ Deciding rule, fixed before T1 starts: T0 to T4 are ticked, `npm run gate` exits
   - Off-grid cell padding: every register cell pads 7 px (`src/styles.css#--spacing-cell-y: 0.4375rem;`), the only odd padding or gap value on any capture.
   - A stray period on a register head: `src/routes/data.tsx#{ key: "classification", header: "Class." },`.
   - Nine type sizes (10, 11, 12, 13, 14, 16, 18, 24 and 30 px) and four weights on the overview at 1440.
-  - Template look: the overview's four module cards share one layout (`src/routes/index.tsx#<h2 className="mb-3 text-sm font-semibold">Intelligence modules</h2>`), and credit's stress panel (`src/routes/credit.tsx#title="Stress scenarios"`) stretches to its neighbour's height and leaves a blank band under its notice. Polish mode keeps both as suggestions.
+  - Template look: the overview's four module cards shared one layout; on 2026-12-09 the human's impeccable pass made them a list panel (`src/routes/index.tsx#<Panel title="Intelligence modules" bodyClass="p-0">`), and credit's stress panel (`src/routes/credit.tsx#title="Stress scenarios"`) stretches to its neighbour's height and leaves a blank band under its notice. Polish mode keeps both as suggestions.
 
 ## Tasks
 
